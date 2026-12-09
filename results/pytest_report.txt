@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+collecting ... collected 15 items
+
+tests/test_koszulzak.py::test_theorem1_bb_symplectic_lifts PASSED        [  6%]
+tests/test_koszulzak.py::test_theorem1_tricycle_symplectic_lifts PASSED  [ 13%]
+tests/test_koszulzak.py::test_theorem1_rotated_surface_lifts[3] PASSED   [ 20%]
+tests/test_koszulzak.py::test_theorem1_rotated_surface_lifts[5] PASSED   [ 26%]
+tests/test_koszulzak.py::test_theorem1_rotated_surface_lifts[7] PASSED   [ 33%]
+tests/test_koszulzak.py::test_theorem1_rotated_surface_lifts[9] PASSED   [ 40%]
+tests/test_koszulzak.py::test_theorem2_modular_gauge_invariance PASSED   [ 46%]
+tests/test_koszulzak.py::test_cpp_zak_bp_numpy_parity PASSED             [ 53%]
+tests/test_koszulzak.py::test_cpp_kalman_zak_numpy_parity PASSED         [ 60%]
+tests/test_koszulzak.py::test_cpp_zak_bp_zero_noise_and_bounds PASSED    [ 66%]
+tests/test_koszulzak.py::test_cpp_kalman_zak_zero_noise_and_symmetry PASSED [ 73%]
+tests/test_koszulzak.py::test_blind_circular_cf_separates_independent_vs_coupled PASSED [ 80%]
+tests/test_koszulzak.py::test_gaussian_linear_baseline_shapes_and_finiteness PASSED [ 86%]
+tests/test_koszulzak.py::test_kalman_kg_gt_64_safe PASSED                [ 93%]
+tests/test_koszulzak.py::test_unified_crossing_rejects_zero_ties PASSED  [100%]
+
+============================== 15 passed in 1.53s ==============================

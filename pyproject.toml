@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "koszulzak"
+version = "1.0.0"
+description = "Bookkeeping vs. Periodic Inference: Compiled C++17 Zak-Fourier BP, Kalman-Zak decoding, and integer-symplectic lifts for bosonic qLDPC and surface codes."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Kristoffer Selberg", email = "kselberg@alumni.princeton.edu" },
+]
+dependencies = [
+    "numpy==2.2.6",
+    "scipy>=1.11,<1.19",
+    "pymatching>=2.2",
+    "ldpc==2.4.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/krisselberg/KoszulZak"
+Repository = "https://github.com/krisselberg/KoszulZak"
+
+[project.optional-dependencies]
+relay = ["relay-bp>=0.1"]
+plotting = ["matplotlib>=3.8"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+include = ["koszulzak*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

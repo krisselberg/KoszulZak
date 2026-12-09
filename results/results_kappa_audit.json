@@ -1,0 +1,74 @@
+{
+  "sigma": 0.03,
+  "T": 6,
+  "n_shots": 200,
+  "seed": 20261207,
+  "codes": {
+    "BB18": {
+      "kappa_q_unmod": 1.8304777998279607,
+      "kappa_p_unmod": 1.848491699274383,
+      "kappa_Z_unmod": 1.2417247810749794,
+      "kappa_X_unmod": 8.093404639229787,
+      "kappa_q_symp": 1.8361005322803072,
+      "kappa_p_symp": 1.840529300855817,
+      "kappa_Z_symp": 1.2566162663584484,
+      "kappa_X_symp": 1.6823946222652921,
+      "x_check_variance_reduction_ratio": 23.142313102766707
+    },
+    "BB72": {
+      "kappa_q_unmod": 1.8272960689774445,
+      "kappa_p_unmod": 1.8323209484651999,
+      "kappa_Z_unmod": 1.232245113850206,
+      "kappa_X_unmod": 6.316469150587756,
+      "kappa_q_symp": 1.8306915450983707,
+      "kappa_p_symp": 1.8431374156449667,
+      "kappa_Z_symp": 1.242903406579183,
+      "kappa_X_symp": 1.6179413423022813,
+      "x_check_variance_reduction_ratio": 15.241342198329018
+    },
+    "BB144": {
+      "kappa_q_unmod": 1.83902001737203,
+      "kappa_p_unmod": 1.8431273722060084,
+      "kappa_Z_unmod": 1.241772176962856,
+      "kappa_X_unmod": 6.311473341362948,
+      "kappa_q_symp": 1.8379320133292387,
+      "kappa_p_symp": 1.8409674036535713,
+      "kappa_Z_symp": 1.2410213451364749,
+      "kappa_X_symp": 1.6170082419731506,
+      "x_check_variance_reduction_ratio": 15.234809822825829
+    },
+    "Tri48": {
+      "kappa_q_unmod": 1.756719990027489,
+      "kappa_p_unmod": 2.4163459034512624,
+      "kappa_Z_unmod": 1.290943090960998,
+      "kappa_X_unmod": 9.194535193772547,
+      "kappa_q_symp": 1.7712149527218248,
+      "kappa_p_symp": 2.426747555436319,
+      "kappa_Z_symp": 1.279866807966781,
+      "kappa_X_symp": 1.9657319038884082,
+      "x_check_variance_reduction_ratio": 21.878169681934683
+    },
+    "Tri84": {
+      "kappa_q_unmod": 1.7666612606780818,
+      "kappa_p_unmod": 2.422756392963861,
+      "kappa_Z_unmod": 1.28707949018546,
+      "kappa_X_unmod": 9.190760146889433,
+      "kappa_q_symp": 1.7520134735768353,
+      "kappa_p_symp": 2.427029865351889,
+      "kappa_Z_symp": 1.2924875268794962,
+      "kappa_X_symp": 1.955680349468479,
+      "x_check_variance_reduction_ratio": 22.085494146397025
+    },
+    "Tri108": {
+      "kappa_q_unmod": 1.7638352425446373,
+      "kappa_p_unmod": 2.4286886294899124,
+      "kappa_Z_unmod": 1.2839211499975411,
+      "kappa_X_unmod": 9.2574537206092,
+      "kappa_q_symp": 1.7669938183624008,
+      "kappa_p_symp": 2.4232775143665406,
+      "kappa_Z_symp": 1.2928642948428144,
+      "kappa_X_symp": 1.9578213198333225,
+      "x_check_variance_reduction_ratio": 22.358208009516098
+    }
+  }
+}

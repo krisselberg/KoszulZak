@@ -1,0 +1,212 @@
+\begin{thebibliography}{10}
+
+\bibitem{gottesman2001encoding}
+Daniel Gottesman, Alexei Kitaev, and John Preskill.
+\newblock Encoding a qubit in an oscillator.
+\newblock {\em Physical Review A}, 64:012310, 2001.
+
+\bibitem{fukui2018high}
+Kosuke Fukui, Akihisa Tomita, Atsushi Okamoto, and Keisuke Fujii.
+\newblock High-threshold fault-tolerant quantum computation with analog quantum
+  error correction.
+\newblock {\em Physical Review X}, 8:021054, 2018.
+
+\bibitem{vuillot2019toric}
+Christophe Vuillot, Hamed Asasi, Yang Wang, Leonid~P. Pryadko, and Barbara~M.
+  Terhal.
+\newblock Quantum error correction with the toric {Gottesman-Kitaev-Preskill}
+  code.
+\newblock {\em Physical Review A}, 99:032344, 2019.
+
+\bibitem{noh2020fault}
+Kyungjoo Noh and Christopher Chamberland.
+\newblock Fault-tolerant bosonic quantum error correction with the
+  surface--{Gottesman-Kitaev-Preskill} code.
+\newblock {\em Physical Review A}, 101:012316, 2020.
+
+\bibitem{noh2022low}
+Kyungjoo Noh, Christopher Chamberland, and Fernando G. S.~L. Brand{\~a}o.
+\newblock Low-overhead fault-tolerant quantum error correction with the
+  surface-{GKP} code.
+\newblock {\em PRX Quantum}, 3:010315, 2022.
+
+\bibitem{bourassa2021blueprint}
+J.~Eli Bourassa, Rafael~N. Alexander, Michael Vasmer, Ashlesha Patil, Ilan
+  Tzitrin, Takaya Matsuura, Daiqin Su, Ben~Q. Baragiola, Saikat Guha, Guillaume
+  Dauphinais, Krishna~K. Sabapathy, Nicolas~C. Menicucci, and Ish Dhand.
+\newblock Blueprint for a scalable photonic fault-tolerant quantum computer.
+\newblock {\em Quantum}, 5:392, 2021.
+
+\bibitem{larsen2021fault}
+Mikkel~V. Larsen, Christopher Chamberland, Kyungjoo Noh, Jonas~S.
+  Neergaard-Nielsen, and Ulrik~L. Andersen.
+\newblock Fault-tolerant continuous-variable measurement-based quantum
+  computation architecture.
+\newblock {\em PRX Quantum}, 2:030325, 2021.
+
+\bibitem{tzitrin2021static}
+Ilan Tzitrin, Takaya Matsuura, Rafael~N. Alexander, Guillaume Dauphinais,
+  J.~Eli Bourassa, Krishna~K. Sabapathy, Nicolas~C. Menicucci, and Ish Dhand.
+\newblock Fault-tolerant quantum computation with static linear optics.
+\newblock {\em PRX Quantum}, 2:040353, 2021.
+
+\bibitem{raveendran2022finite}
+Nithin Raveendran, Narayanan Rengaswamy, Filip Rozp{\c{e}}dek, Ankur Raina,
+  Liang Jiang, and Bane Vasi{\'c}.
+\newblock Finite rate {QLDPC}-{GKP} coding scheme that surpasses the {CSS}
+  {Hamming} bound.
+\newblock {\em Quantum}, 6:767, 2022.
+
+\bibitem{berent2024analog}
+Lucas Berent, Timo Hillmann, Jens Eisert, Robert Wille, and Joschka Roffe.
+\newblock Analog information decoding of bosonic quantum low-density
+  parity-check codes.
+\newblock {\em PRX Quantum}, 5:020349, 2024.
+
+\bibitem{aghaeerad2025scaling}
+H.~Aghaee~Rad, T.~Ainsworth, R.~N. Alexander, B.~Altieri, M.~F. Askarani,
+  R.~Baby, L.~Banchi, B.~Q. Baragiola, J.~E. Bourassa, R.~S. Chadwick, et~al.
+\newblock Scaling and networking a modular photonic quantum computer.
+\newblock {\em Nature}, 638:912--919, 2025.
+
+\bibitem{walshe2025linear}
+Blayney~W. Walshe, Ben~Q. Baragiola, Hugo Ferretti, Jos{\'e} Gefaell, Michael
+  Vasmer, Ryohei Weil, Takaya Matsuura, Thomas Jaeken, Giacomo Pantaleoni,
+  Zhihua Han, Timo Hillmann, Nicolas~C. Menicucci, Ilan Tzitrin, and Rafael~N.
+  Alexander.
+\newblock Linear-optical quantum computation with arbitrary error-correcting
+  codes.
+\newblock {\em Physical Review Letters}, 134:100602, 2025.
+
+\bibitem{bravyi2024high}
+Sergey Bravyi, Andrew~W. Cross, Jay~M. Gambetta, Dmitri Maslov, Patrick Rall,
+  and Theodore~J. Yoder.
+\newblock High-threshold and low-overhead fault-tolerant quantum memory.
+\newblock {\em Nature}, 627:778--782, 2024.
+
+\bibitem{jacob2025tricycle}
+Abraham Jacob, Campbell McLauchlan, and Dan~E. Browne.
+\newblock Single-shot decoding and fault-tolerant gates with trivariate
+  tricycle codes.
+\newblock arXiv:2508.08191 [quant-ph], 2025.
+
+\bibitem{menon2026magic}
+Varun Menon, J.~Pablo Bonilla~Ataides, Rohan Mehta, Andi Gu, Daniel~Bochen Tan,
+  and Mikhail~D. Lukin.
+\newblock Magic tricycles: Efficient magic-state generation with finite
+  block-length quantum {LDPC} codes.
+\newblock {\em Physical Review X}, 16:021014, 2026.
+
+\bibitem{yao2026circuit}
+Yuan Yao, Ruipeng Xing, Jianshuo Gao, and Xiao Yuan.
+\newblock Circuit-level benchmarks of {GKP}-concatenated {qLDPC} codes.
+\newblock arXiv:2609.35282 [quant-ph], 2026.
+
+\bibitem{roffe2020decoding}
+Joschka Roffe, David~R. White, Simon Burton, and Earl Campbell.
+\newblock Decoding across the quantum low-density parity-check code landscape.
+\newblock {\em Physical Review Research}, 2:043423, 2020.
+
+\bibitem{zhang2008anyon}
+Jing Zhang, Changde Xie, Kunchi Peng, and Peter van Loock.
+\newblock Anyon statistics with continuous variables.
+\newblock {\em Physical Review A}, 78:052121, 2008.
+
+\bibitem{terhal2015quantum}
+Barbara~M. Terhal.
+\newblock Quantum error correction for quantum memories.
+\newblock {\em Reviews of Modern Physics}, 87:307--346, 2015.
+
+\bibitem{schmidt2022quantum}
+Frank Schmidt and Peter van Loock.
+\newblock Quantum error correction with higher {Gottesman-Kitaev-Preskill}
+  codes: Minimal measurements and linear optics.
+\newblock {\em Physical Review A}, 105:042427, 2022.
+
+\bibitem{gunderman2020local}
+Lane~G. Gunderman.
+\newblock Local-dimension-invariant qudit stabilizer codes.
+\newblock {\em Physical Review A}, 101:052343, 2020.
+
+\bibitem{vuillot2024homological}
+Christophe Vuillot, Alessandro Ciani, and Barbara~M. Terhal.
+\newblock Homological quantum rotor codes: Logical qubits from torsion.
+\newblock {\em Communications in Mathematical Physics}, 405:53, 2024.
+
+\bibitem{lin2023two}
+Hsiang-Ku Lin and Leonid~P. Pryadko.
+\newblock Quantum two-block group algebra codes.
+\newblock {\em Physical Review A}, 109:022407, 2024.
+
+\bibitem{eberhardt2024logical}
+Jens~Niklas Eberhardt and Vincent Steffan.
+\newblock Logical operators and fold-transversal gates of bivariate bicycle
+  codes.
+\newblock {\em IEEE Transactions on Information Theory}, 71:1140--1152, 2025.
+
+\bibitem{spencer2026qudit}
+Daniel~J. Spencer, Andrew Tanggara, Tobias Haug, Derek Khu, and Kishor Bharti.
+\newblock Qudit low-density parity-check codes.
+\newblock {\em Quantum}, 10:2023, 2026.
+
+\bibitem{mian2026multivariate}
+Feroz~Ahmed Mian, Owen Gwilliam, and Stefan Krastanov.
+\newblock Multivariate multicycle codes for complete single-shot decoding.
+\newblock arXiv:2601.18879 [quant-ph], 2026.
+
+\bibitem{sommer2008low}
+Naftali Sommer, Meir Feder, and Ofir Shalvi.
+\newblock Low-density lattice codes.
+\newblock {\em IEEE Transactions on Information Theory}, 54:1561--1585, 2008.
+
+\bibitem{wan2020memory}
+Kwok~Ho Wan, Alex Neville, and W.~S. Kolthammer.
+\newblock Memory-assisted decoder for approximate {Gottesman-Kitaev-Preskill}
+  codes.
+\newblock {\em Physical Review Research}, 2:043280, 2020.
+
+\bibitem{lin2023closest}
+Mao Lin, Christopher Chamberland, and Kyungjoo Noh.
+\newblock Closest lattice point decoding for multimode
+  {Gottesman-Kitaev-Preskill} codes.
+\newblock {\em PRX Quantum}, 4:040334, 2023.
+
+\bibitem{borah2025fault}
+Shantom~K. Borah, Asit~K. Pradhan, Nithin Raveendran, Michele Pacenti, and Bane
+  Vasi{\'c}.
+\newblock Fault tolerant decoding of {QLDPC}-{GKP} codes with circuit level
+  soft information.
+\newblock In {\em 2025 IEEE International Conference on Quantum Computing and
+  Engineering (QCE)}, pages 2505--2514, 2025.
+
+\bibitem{roy2026decoding}
+Marc-Antoine Roy, Thomas Pousset, and Baptiste Royer.
+\newblock Decoding multimode {Gottesman-Kitaev-Preskill} codes with noisy
+  auxiliary states.
+\newblock {\em Quantum}, 10:2286, 2026.
+
+\bibitem{hillmann2026quantum}
+Timo Hillmann, Jens Eisert, and Francesco Arzani.
+\newblock Quantum low-density lattice codes.
+\newblock arXiv:2609.03021 [quant-ph], 2026.
+
+\bibitem{muller2025relay}
+Tristan M{\"u}ller, Thomas Alexander, Michael~E. Beverland, Markus B{\"u}hler,
+  Blake~R. Johnson, Thilo Maurer, and Drew Vandeth.
+\newblock Improved belief propagation is sufficient for real-time decoding of
+  quantum memory.
+\newblock arXiv:2506.01779 [quant-ph], 2025.
+
+\bibitem{higgott2025sparse}
+Oscar Higgott and Craig Gidney.
+\newblock Sparse blossom: correcting a million errors per core second with
+  minimum-weight matching.
+\newblock {\em Quantum}, 9:1600, 2025.
+
+\bibitem{noh2019quantum}
+Kyungjoo Noh, Victor~V. Albert, and Liang Jiang.
+\newblock Quantum capacity bounds of gaussian thermal loss channels and
+  achievable rates with {Gottesman-Kitaev-Preskill} codes.
+\newblock {\em IEEE Transactions on Information Theory}, 65:2563--2582, 2019.
+
+\end{thebibliography}

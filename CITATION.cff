@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark suite, please cite the accompanying preprint."
+title: "Bookkeeping vs. Periodic Inference: Where Squeezing Gains Actually Come From in Bosonic qLDPC Codes (KoszulZak)"
+type: software
+authors:
+  - family-names: Selberg
+    given-names: Kristoffer
+    email: kselberg@alumni.princeton.edu
+    orcid: "https://orcid.org/0009-0007-7995-7655"
+    affiliation: "Independent Researcher"
+license: MIT
+date-released: "2026-12-07"
+keywords:
+  - quantum error correction
+  - Gottesman-Kitaev-Preskill codes
+  - quantum LDPC codes
+  - bivariate bicycle codes
+  - tricycle codes
+  - Zak-Fourier belief propagation
+  - symplectic circuits

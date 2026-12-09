@@ -1,0 +1,22 @@
+{
+  "experiment": "Wave-2 Flagship Proof Suite: Spacetime Gauge-Periodic Ancilla Cancellation & Chain-Complex Integer-Symplectic Lift for Fault-Tolerant Bosonic QEC",
+  "preregistered_at": "2026-12-07T13:26:00-08:00",
+  "coordinator_id": "0b1026e6-a986-46f9-80aa-73b37bcc2756",
+  "tracks": {
+    "2A_1": "Yuan et al. (arXiv:2609.35282) BB18/72/144 (T=6, N=1000/pt) with 7 arms incl. IBM Relay-BP-5 & Gaussian/Mahalanobis Linear MMSE baseline",
+    "2A_2": "Yuan et al. (arXiv:2609.35282) 3D Tricycle [[48,6,(8,4)]], [[84,6,(12,5)]], [[108,6,(12,6)]] (T=6, N=800/pt) with integer-symplectic lift",
+    "2A_3": "Unified Realistic Noisy Finite-Energy Steane GKP-EC + Pure Photon Loss + Full (q,p) SUM Back-Action on BB72 (T=6) & BB144 (T=12) + ZipperCycle vs Bravyi",
+    "2B_1": "High-stat (N=2500/pt) Full Coupled (q,p) Passive-Optics 3D Surface-GKP (d=3,5,7,9; T=d) + Pure Loss + Spatial/Temporal Ablation + GaussianLinear baseline",
+    "2B_2": "Mismatch & Null Controls: 0% back-action independent limit, +-30% miscalibrated sigma/gamma, 0-noise check, scrambled-syndrome check",
+    "2B_3": "Compiled C++17 SIMD batch=1 p50/p99 + batch-avg single-core CPU latency on Apple M4 & AMD EPYC 7B12 (5x1000 shots)"
+  },
+  "immutable_pass_gates": {
+    "W2_G0_parity_and_repro": "C++17 ZakKalman matches Python ref <= 1e-5; 100% blind modular decoding with 100% exact syndrome match; Yuan BB Analog crossing in [0.190, 0.235] (pub 0.212) and Tricycle Analog crossing in [0.125, 0.165] (pub 0.142).",
+    "W2_G1_yuan_bb_breakthrough": "PureZak (UNMODIFIED circuit) AND Symp+Zak beat Yuan_Analog_BPOSD AND Yuan_Analog_RelayBP5 by >= -2.5 dB squeezing threshold AND beat Gaussian_Mahalanobis_Linear by >= -1.0 dB.",
+    "W2_G2_tricycle_universality": "PureZak AND Symp+Zak beat Yuan_Analog on 3D Tricycle codes by >= -2.5 dB squeezing threshold AND beat Gaussian_Mahalanobis_Linear by >= -1.0 dB.",
+    "W2_G3_unified_noisy_steane_bb": "Under realistic noisy finite-energy Steane GKP-EC + pure photon loss + T=d scaling on BB72/BB144, Unified_Spacetime_ZakKalman beats APL, IndSoft, GaussianLinear, SpatialOnly, and TemporalOnly (achieving >= 1.5x higher tolerable loss or >= 5x lower below-threshold LER over best single-mechanism baseline).",
+    "W2_G4_passive_3d_surface": "On full coupled (q,p) 3D Surface-GKP (d=3,5,7,9; T=d), Passive_Spacetime_KalmanZak_3D (ZERO active squeezing gates) beats APL_3D, IndSoft_3D, and GaussianLinear_3D by >= 2.0x higher tolerable loss at 13 dB.",
+    "W2_G5_controls_and_speed": "0% back-action limit <= 1.15x IndSoft (no mismatch crash); 0 errors at zero noise; ~50% scrambled LER; C++17 SIMD ZakAncilla+Kalman core overhead < 0.5 ms/round p50 on BB144 & RHG/Surface d=7 (1-core CPU)."
+  },
+  "seed_base": 2026120799
+}

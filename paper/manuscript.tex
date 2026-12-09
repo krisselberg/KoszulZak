@@ -1,0 +1,309 @@
+\documentclass[twocolumn,10pt,letterpaper]{article}
+
+\usepackage[margin=0.68in,columnsep=0.26in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{cite}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!65!black,
+  citecolor=blue!65!black,
+  urlcolor=blue!65!black,
+  pdftitle={Bookkeeping vs. Periodic Inference: Where Squeezing Gains Actually Come From in Bosonic qLDPC Codes},
+  pdfauthor={Kristoffer Selberg}
+}
+
+\raggedbottom
+\renewcommand{\dbltopfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\makeatother
+\renewcommand\thesection{\Roman{section}}
+\renewcommand\thesubsection{\Alph{subsection}}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\sqrtpi}{\sqrt{\pi}}
+
+\input{tables_generated}
+
+\title{\vspace{-1.4em}\Large\bfseries\sffamily Bookkeeping vs.~Periodic Inference:\\Where Squeezing Gains Actually Come From in Bosonic qLDPC Codes}
+
+\author{\normalsize\sffamily Kristoffer Selberg\\[2pt]
+\small\sffamily Independent Researcher \quad $\cdot$ \quad \href{mailto:kselberg@alumni.princeton.edu}{kselberg@alumni.princeton.edu}\\[1pt]
+\small\sffamily ORCID: \href{https://orcid.org/0009-0007-7995-7655}{https://orcid.org/0009-0007-7995-7655}}
+\date{\small\sffamily December 7, 2026}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\vspace{-1.2em}
+\begin{abstract}
+\noindent
+Recent circuit-level benchmarks of Gottesman--Kitaev--Preskill (GKP) bosonic qubits concatenated with quantum LDPC codes report demanding squeezing requirements. Under idealized noiseless per-round inner GKP correction, Yao \emph{et al.}~(arXiv:2609.35282) place thresholds near $10.46\,\mathrm{dB}$ for bivariate bicycle (BB) codes and $13.94\,\mathrm{dB}$ for 3D tricycle codes. We dissect where these squeezing costs actually originate using \textbf{KoszulZak}, which pairs $\{-1,0,+1\}$ chain-complex gate-sign lifts ($S_X S_Z^T = 0$ over $\Z$) with a compiled C++17 compact-torus $\R/\sqrtpi\Z$ Zak-Fourier belief-propagation (BP) and temporal Kalman-Zak decoder. First, a one-line deterministic detector relabeling on the unmodified unsigned circuit captures $1.84$--$2.74\,\mathrm{dB}$ relative to Yao's exact decoder, matching the circuit sign lift paired with analog BP-OSD alone on sequential schedules. Strictly beyond relabeling, periodic Zak-Fourier BP cuts fixed-$10\%$ and fixed-$1\%$ logical error rate (LER) squeezing by $-1.45$ to $-2.09\,\mathrm{dB}$ across BB144 ($T=6,12$) and Tri108 ($T=6$). Matching $-1.54$ to $-2.08\,\mathrm{dB}$ gains persist under IBM gross-code 601-leg Relay-BP-5 settings. Pairing relabeling directly with Zak-BP on the unsigned circuit narrows the sign lift's role. It adds nothing on sequential or interleaved BB codes ($\pm 0.05\,\mathrm{dB}$) and loses at noisy inner readout $\mathrm{ec}=1.0$ by $+0.05$ to $+0.31\,\mathrm{dB}$ at $10\%$ LER and $+0.29$ to $+0.42\,\mathrm{dB}$ at $1\%$ LER. On 3D tricycle codes, however, it keeps a modest gain: $-0.14\,\mathrm{dB}$ on Tri108 and $3$ of $4$ Tri48 cells significant ($-0.09$ to $-0.69\,\mathrm{dB}$) using $10$ vs.~$20$ BP iterations. On passive 3D surface--GKP codes under $13\,\mathrm{dB}$ Steane photon loss, unified Kalman-Zak cuts $d=9$ LER $8.5\times$--$12.0\times$ vs.~matched passive independent soft ($0.60\%$ vs.~$6.02\%$ at $3.0\%$). Adding bidirectional back-action raises $\gamma=2.0\%$ unified LER from $0.01\%$ to $3.62\%$ while preserving $3.5\times$--$4.4\times$ reductions ($1.26\%$ vs.~$4.92\%$ at $1.6\%$). MIT-licensed code and data are released in KoszulZak.
+\end{abstract}
+\vspace{0.8em}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+\label{sec:intro}
+
+Gottesman--Kitaev--Preskill (GKP) bosonic qubits~\cite{gottesman2001encoding} encode a logical qubit in the continuous position ($q$) and momentum ($p$) quadratures of a harmonic oscillator. When concatenated with an outer discrete code, continuous homodyne residuals supply analog reliability weights that outperform hard-decision decoding~\cite{fukui2018high,vuillot2019toric,noh2020fault,noh2022low,bourassa2021blueprint,larsen2021fault,tzitrin2021static,raveendran2022finite,berent2024analog}. Modular photonic architectures~\cite{aghaeerad2025scaling,walshe2025linear} and high-rate quantum low-density parity-check (qLDPC) codes, especially bivariate bicycle (BB) codes~\cite{bravyi2024high} and 3D trivariate tricycle codes~\cite{jacob2025tricycle,menon2026magic}, make circuit-level GKP--qLDPC memory a prime architectural target.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_hero.pdf}
+  \caption{\textbf{Overview of cross-talk suppression, primary fixed-$10\%$ LER squeezing, and noisy inner-EC sensitivity.} \textbf{(a)}~$X$-check noise multiplier $\kappa_X = \mathrm{std}/\sigma$ across BB and 3D tricycle codes. Unsigned $+\mathrm{SUM}$ extraction inflates $\kappa_X$ to $6.3$--$9.3$, whereas deterministic mod-$\sqrtpi$ relabeling (\texttt{Unsigned\_Relabel\_Analog}, $\kappa_{X,\mathrm{rel}}\approx 1.4$--$1.5$) and the Koszul sign lift ($\kappa_X\approx 1.6$--$2.0$) both suppress cross-talk. \textbf{(b)}~Primary fixed-$10\%$ LER squeezing ($N=2{,}000$ paired shots/point, $95\%$ CIs) on BB144 and Tri108: relabeling captures $1.84$--$2.74\,\mathrm{dB}$ relative to ExactYao, and periodic Zak-Fourier BP adds $-1.45$ to $-1.90\,\mathrm{dB}$. \textbf{(c)}~BB144 ($T=6$, $N=1{,}000$) fixed-$10\%$ LER squeezing versus per-round inner data readout noise $\mathrm{ec}=\sigma_{\mathrm{read}}/\sigma$, overlaid with the matched \texttt{Unsigned\_Relabel\_Zak} hybrid at $\mathrm{ec}=1.0$.}
+  \label{fig:hero}
+\end{figure*}
+
+In the circuit-level benchmark of Yao \emph{et al.}~\cite{yao2026circuit}, analog-informed belief propagation with ordered-statistics decoding (BP-OSD)~\cite{roffe2020decoding} places $T=6$ crossings near $10.46\,\mathrm{dB}$ on BB codes and $13.94\,\mathrm{dB}$ on 3D tricycle codes. Two distinct physical effects drive those squeezing requirements under Yao \emph{et al.}'s idealized noiseless per-round inner GKP correction model.
+
+First, binary CSS codes satisfy $H_X H_Z^T = 0 \pmod{2}$, whereas continuous-variable $\mathrm{SUM} = \exp(-i\hat{q}_c\hat{p}_t)$ gates add displacements over $\R$. Yao \emph{et al.}~\cite{yao2026circuit} note in Sec.~II that checks can be extracted ``through $\mathrm{SUM}$ or inverse-$\mathrm{SUM}$ gates,'' yet omit gate signs in Sec.~III. Reconstructing sequential $Z$-then-$X$ extraction with unsigned $+\mathrm{SUM}$ gates reproduces their empirical $\kappa_X \approx 6.68$ and $10.46/13.94\,\mathrm{dB}$ crossings. In that circuit, $Z$-ancilla momentum noise $p_Z$ leaks into $y_X$ through $H_X H_Z^T$ and inflates $\kappa_X = \mathrm{std}(y_X)/\sigma$ to $6.3$--$9.3$.
+
+Second, even after $Z\to X$ cross-talk vanishes, each stabilizer ancilla injects correlated shifts $S_X^T q_X$ and $-S_Z^T p_Z$ onto the data modes in its support. Under finite-energy Steane GKP error correction (GKP-EC), residual ancilla shifts also carry across consecutive rounds $(t,t+1)$ with opposite sign (cf.~\cite{noh2022low}, Eq.~18; we model passive loss attenuation $-\sqrt{\eta}$ explicitly). Independent per-mode marginalization discards these correlations, while Euclidean linear MMSE breaks down once folded residuals wrap across $\pm\sqrtpi/2$.
+
+Canceling continuous ancilla propagation via $\{-1,0,+1\}$ gate signs with $S_X S_Z^T = 0$ over $\Z$ is algebraically well established. Inverse CNOT ($\mathrm{SUM}^{-1}$) signs for commuting continuous-variable toric and surface-GKP checks were used by Vuillot \emph{et al.}~\cite{vuillot2019toric} (Sec.~IV.A and App.~F, building on the CV toric code of Zhang \emph{et al.}~\cite{zhang2008anyon} and Terhal~\cite{terhal2015quantum}) and by Noh and Chamberland~\cite{noh2020fault}. Schmidt and van Loock~\cite{schmidt2022quantum} (Sec.~VI) stated the alternating $\pm 1$ surface lift for boundaryless lattices and showed that integer orthogonality $H_Z H_X^T = 0$ over $\Z$ removes GKP ancilla-to-ancilla propagation. By contrast, Gunderman~\cite{gunderman2020local} (Thm.~12) proves prime-$q$ local-equivalence lifts with potential weight growth rather than a general $\{-1,0,+1\}$ CSS lift. Explicit integer lifts for hypergraph-product and two-block/BB complexes appear in Vuillot, Ciani, and Terhal~\cite{vuillot2024homological} (Eq.~96), Lin and Pryadko~\cite{lin2023two} (Eq.~16), Eberhardt and Steffan~\cite{eberhardt2024logical}, and Spencer \emph{et al.}~\cite{spencer2026qudit} (Eq.~53). Mian, Gwilliam, and Krastanov~\cite{mian2026multivariate} give the general signed Koszul differential (Eq.~60), while their tricycle maps (Eq.~71) are over $\F_2$ without signs; Eq.~\eqref{eq:tri_lift} supplies our explicit $\Z[G]$ specialization.
+
+Periodic and multi-round GKP decoding builds on a broad literature. Foundational ideas include quantized periodic LDLC message passing~\cite{sommer2008low}, periodic spacetime gauge decoding~\cite{vuillot2019toric} (Sec.~V.B), and memory-assisted Bayesian filtering~\cite{wan2020memory}. More recent methods span closest-lattice-point decoding~\cite{lin2023closest}, code-capacity and phenomenological analog qLDPC decoding~\cite{berent2024analog}, circuit-level soft decoding~\cite{borah2025fault}, noisy-auxiliary multimode decoding~\cite{roy2026decoding}, and FFT-based periodic message passing for CV lattice codes~\cite{hillmann2026quantum}.
+
+Here we benchmark these integer lifts alongside a compiled $\R/\sqrtpi\Z$ Zak-Fourier BP and Kalman-Zak front-end (\textbf{KoszulZak}) on GKP--BB, 3D tricycle, and passive 3D surface codes. Our aim is to separate what comes from trivial detector bookkeeping, what comes from iterative periodic inference, and where circuit gate-sign lifts genuinely help or hurt.
+
+Four main findings emerge from our preregistered paired-shot benchmarks (full provenance and archival gate audits appear in Appendix~\ref{app:prereg}):
+\begin{enumerate}
+  \item \emph{Bookkeeping captures half the gap.} Folding $z_t = \mathrm{rem}_{y_X}[t] + \mathrm{rem}_p[t+1] H_X^T \pmod{\sqrtpi}$ on the unmodified unsigned circuit (\texttt{Unsigned\_Relabel\_Analog}) lowers $\kappa_X$ to $1.41$--$1.50$ with zero circuit changes and zero iterative inference. It captures $1.84$--$2.74\,\mathrm{dB}$ relative to Yao's exact decoder and matches the Koszul sign lift paired with analog BP-OSD alone on sequential schedules (Table~\ref{tab:fixed_ler_primary}).
+  \item \emph{Periodic Zak-Fourier BP adds $-1.45$ to $-2.09\,\mathrm{dB}$ strictly beyond relabeling.} Under Yao \emph{et al.}'s idealized inner-EC model ($N=2{,}000$ paired shots/point), Zak-BP cuts fixed-$10\%$ squeezing beyond relabeling by $-1.45\,\mathrm{dB}$ on BB144 ($T=6$), $-1.50\,\mathrm{dB}$ on BB144 ($T=d=12$), and $-1.90\,\mathrm{dB}$ on Tri108 ($T=d=6$). Fixed-$1\%$ reductions reach $-1.99$ and $-2.09\,\mathrm{dB}$, and IBM gross-code 601-leg Relay-BP-5 settings~\cite{muller2025relay} (zero OSD fallback) preserve $-1.54$ to $-2.08\,\mathrm{dB}$ gains.
+  \item \emph{A matched unsigned hybrid isolates a narrow role for the sign lift.} Combining relabeling directly with Zak-BP (\texttt{Unsigned\_Relabel\_Zak}) shows that the sign lift adds nothing on sequential or naive-interleaved BB codes ($\pm 0.05\,\mathrm{dB}$). At noisy inner readout $\mathrm{ec}=1.0$, the sign lift loses by $+0.05$ to $+0.31\,\mathrm{dB}$ at $10\%$ LER and $+0.29$ to $+0.42\,\mathrm{dB}$ at $1\%$ LER across BB144 and BB72. On 3D tricycle codes, it keeps a modest margin: $-0.14\,\mathrm{dB}$ on Tri108 and $3$ of $4$ Tri48 cells significant ($-0.09$ to $-0.69\,\mathrm{dB}$; $1\%$ LER rests on $5$--$26$ failures per $2{,}000$ shots) using $10$ vs.~$20$ BP iterations.
+  \item \emph{Passive 3D surface--GKP fixed-$\gamma$ gains survive bidirectional back-action.} Because our preregistered $d_3/d_9$ crossing criterion failed below the $1.5\%$ LER floor (Appendix~\ref{app:prereg}), we lead strictly with fixed-$\gamma$ $d=9$ LER reductions. Under unidirectional $13\,\mathrm{dB}$ Steane loss ($N=10\mathrm{k}$), unified Kalman-Zak cuts $d=9$ LER $8.5\times$--$12.0\times$ below matched passive \texttt{IndSoft} ($0.60\%$ vs.~$6.02\%$ at $\gamma=3.0\%$). Adding bidirectional Steane back-action ($N=5\mathrm{k}$, untuned) shifts the $0.6$--$0.8\%$ LER point from $\gamma=3.0\%$ to $1.4\%$ and raises $\gamma=2.0\%$ unified LER from $0.01\%$ to $3.62\%$, while preserving $3.5\times$--$4.4\times$ reductions ($1.26\%$ vs.~$4.92\%$ at $\gamma=1.6\%$). Single-core Apple M4 BB144 front-end latency is $1.60\,\mathrm{ms/round}$.
+\end{enumerate}
+
+The paper proceeds as follows. Section~\ref{sec:theory} derives the unsigned cross-talk mechanism, one-line deterministic relabeling, integer-symplectic lifts, and compact-torus Zak-Kalman decoding. Section~\ref{sec:results} presents the empirical decomposition across GKP--BB, 3D tricycle, and 3D surface--GKP codes together with adversarial controls and latency. Section~\ref{sec:limitations} defines scope boundaries, Section~\ref{sec:conclusion} concludes, and Appendix~\ref{app:prereg} documents archival analysis plans and provenance.
+
+\section{Physics of Cross-Talk, Relabeling, and Periodic Decoding}
+\label{sec:theory}
+
+\subsection{Unsigned Cross-Talk and One-Line Detector Relabeling}
+
+In sequential $Z$-then-$X$ stabilizer extraction, every $Z$-ancilla kicks the momentum quadrature of its neighboring data modes before the $X$-ancillas read those same modes. Because binary CSS orthogonality $H_X H_Z^T = 0 \pmod{2}$ only guarantees even overlap, unsigned $+\mathrm{SUM}$ gates add those kicks constructively and flood the $X$-check readouts with $Z$-ancilla noise.
+
+\TableAlgebraicAudit
+
+Formally, a square-lattice GKP qubit stabilizes $\hat{S}_q = e^{i2\sqrtpi\hat{q}}$ and $\hat{S}_p = e^{-i2\sqrtpi\hat{p}}$ with logical operators $\bar{X}=e^{-i\sqrtpi\hat{p}}$ and $\bar{Z}=e^{i\sqrtpi\hat{q}}$~\cite{gottesman2001encoding}. Modulo $\sqrtpi$, any quadrature shift $u\in\R$ decomposes uniquely as
+\begin{align}
+  u &= k(u)\sqrtpi + r(u), \nonumber\\
+  k(u) &= \mathrm{round}(u/\sqrtpi)\in\Z, \quad r(u)\in\bigl[-\tfrac{\sqrtpi}{2},\tfrac{\sqrtpi}{2}\bigr),
+\end{align}
+giving discrete bit flip $e(u) = |k(u)|\bmod 2$ and analog residual $r(u)$. Let $\mathrm{SUM}^s_{c\to t}:(\hat{q}_c,\hat{p}_c,\hat{q}_t,\hat{p}_t)\mapsto(\hat{q}_c,\hat{p}_c-s\hat{p}_t,\hat{q}_t+s\hat{q}_c,\hat{p}_t)$ act with signed matrices $|S_X|=H_X$ and $|S_Z|=H_Z$. Sequential $Z$-then-$X$ extraction then yields
+\begin{align}
+  y_Z &= S_Z q_d + q_Z + \eta_Z, \label{eq:yZ}\\
+  p_d' &= p_d - S_Z^T p_Z + \xi_p, \qquad q_d' = q_d + S_X^T q_X + \xi_q, \label{eq:backaction}\\
+  y_X &= -S_X p_d' + p_X + \eta_X \nonumber\\
+      &= -S_X p_d + (S_X S_Z^T) p_Z + p_X - S_X\xi_p + \eta_X. \label{eq:yX}
+\end{align}
+Whenever $S_X S_Z^T \neq 0$ over $\R$, $Z$-ancilla momentum noise $p_Z$ leaks directly into $y_X$. On every unsigned CSS circuit ($S_X=H_X, S_Z=H_Z$), each overlapping $X$/$Z$ check pair contributes a positive even integer of at least $+2$.
+
+\paragraph{One-line deterministic relabeling and its Zak-BP hybrid.}
+Under sequential extraction with ideal noiseless per-round data readout ($\mathrm{rem}_p[t+1] \equiv p_d' \pmod{\sqrtpi}$), the linear combination
+\begin{equation}
+  z_t = \mathrm{rem}_{y_X}[t] + \mathrm{rem}_p[t+1] H_X^T \equiv p_X + \eta_X \pmod{\sqrtpi}
+  \label{eq:relabel}
+\end{equation}
+cancels both $(H_X H_Z^T)p_Z$ cross-talk and $-H_X\xi_p$ gate noise inside $y_X$ on the unmodified unsigned circuit. It requires zero circuit changes and zero iterative inference. Folding $z_t$ modulo $\sqrtpi$, XORing the fold parity into the binary $X$-syndrome $y_{X,t}$, and shifting the spacetime check matrix so slice $s$ feeds detector block $\max(s-1,0)$ drops $\kappa_X$ from $6.3$--$9.3$ down to $\kappa_{X,\mathrm{rel}} = 1.41$--$1.50$ (Table~\ref{tab:algebraic_audit}). We did not find this deterministic mod-$\sqrtpi$ detector relabeling in prior GKP--qLDPC literature.
+
+To isolate the true role of the circuit sign lift once Zak-BP is active, we also build the matched unsigned hybrid \texttt{Unsigned\_Relabel\_Zak}. It cleans $X$-check detectors via Eq.~\eqref{eq:relabel} while running Zak-BP on the unsigned dual graph ($-H_Z$) to produce per-round data $p$-priors and cumulative flip updates XORed into the relabelled $X$-syndromes, sharing the identical unsigned Zak-BP $q$-branch. Feeding analog priors and zero flips into \texttt{Unsigned\_Relabel\_Zak} reproduces \texttt{Unsigned\_Relabel\_Analog} shot-for-shot ($200/200$ shots on both BB72 and Tri48).
+
+\subsection{Integer-Symplectic Gate-Sign Lifts Over \texorpdfstring{$\Z$}{Z}}
+
+Flipping half of the overlapping $\mathrm{SUM}$ gates to $\mathrm{SUM}^{-1}$ converts even-parity CSS cancellation into exact integer cancellation $S_X S_Z^T = 0$ over $\Z$. This removes $Z$-ancilla momentum noise from $y_X$ directly in hardware with zero extra modes or circuit depth.
+
+\begin{proposition}[Integer-Symplectic Chain-Complex Lifts~\cite{vuillot2019toric,noh2020fault,schmidt2022quantum,lin2023two,vuillot2024homological,spencer2026qudit,mian2026multivariate}]
+\label{prop:koszul_lift}
+Under sequential $Z$-then-$X$ extraction, the following CSS families admit $\{-1,0,+1\}$ gate-sign lifts $(S_X,S_Z)$ satisfying $|S_X|=H_X$, $|S_Z|=H_Z$, and $S_X S_Z^T = 0$ over $\Z$, removing $(S_X S_Z^T)p_Z$ in Eq.~\eqref{eq:yX} at zero extra modes, gates, or depth:
+\begin{enumerate}
+  \item \textbf{Bivariate bicycle} (commuting $A,B\in\{0,1\}^{g\times g}$~\cite{lin2023two,spencer2026qudit}): $S_X = [A,\,-B]$, $S_Z = [B^T,\,A^T]$.
+  \item \textbf{3D trivariate tricycle} (commuting $A,B,C\in\{0,1\}^{g\times g}$; specializing the general signed Koszul differential of Mian \emph{et al.}~\cite{mian2026multivariate}, Eq.~60, to $\Z[G]$ tricycle matrices):
+  \begin{equation}
+    S_X = \begin{bmatrix} A^T & B^T & C^T \end{bmatrix}, \quad
+    S_Z = \begin{bmatrix} C & 0 & -A \\ 0 & C & -B \\ B & -A & 0 \end{bmatrix}.
+    \label{eq:tri_lift}
+  \end{equation}
+  \item \textbf{Hypergraph-product} (arbitrary binary $H_1,H_2$~\cite{vuillot2024homological,spencer2026qudit}): $S_X = [H_1\otimes I,\, I\otimes H_2^T]$, $S_Z = [I\otimes H_2,\, -H_1^T\otimes I]$.
+  \item \textbf{Rotated surface code}~\cite{vuillot2019toric,noh2020fault,schmidt2022quantum}: $(S_Z)_{i,(r,c)} = +1$, $(S_X)_{j,(r,c)} = (-1)^{r+c}$ (alternating $\pm 1$ lift of Schmidt and van Loock~\cite{schmidt2022quantum}, Sec.~VI, stated for boundaryless lattices).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Direct block multiplication over $\Z$ using commutativity of abelian group-algebra matrices ($AB=BA$, $A^T C^T = C^T A^T$, etc.) and the Kronecker mixed-product identity gives $S_X S_Z^T = 0$ identically; see~\cite{schmidt2022quantum} (Sec.~VI) for the general GKP CSS integer-orthogonality condition.
+\end{proof}
+
+\paragraph{Schedule dependence.}
+Proposition~\ref{prop:koszul_lift} cancels $p_Z$ identically under sequential $Z$-then-$X$ extraction, and also under carefully ordered interleaved schedules such as Noh and Chamberland's surface-code schedule~\cite{noh2020fault}. Under naive greedy-colored interleaved $Z/X$ layers, $X$-gates fire mid-way through $Z$-check extraction so cancellation is only partial ($\kappa_X = 2.89$ signed vs.~$4.36$ unsigned on BB144). Deterministic relabeling likewise loses cancellation ($\kappa_{X,\mathrm{rel}} = 3.15$) because $\mathrm{rem}_p[t+1]$ includes post-$X$-check $Z$-ancilla kicks absent from $y_X[t]$.
+
+\subsection{Compact-Torus Gauge Invariance and Spacetime Zak-Kalman Decoding}
+
+Even with $S_X S_Z^T=0$, Eq.~\eqref{eq:backaction} leaves every data mode sharing a hidden ancilla kick $S_X^T q_X$ or $-S_Z^T p_Z$ with its stabilizer neighbors. Shifting an ancilla by an integer multiple of $\sqrtpi$ only applies an outer stabilizer, so inferring those shared kicks lives naturally on the compact circle $\T = \R/\sqrtpi\Z$ rather than on $\R$.
+
+\begin{lemma}[Single-Round $\R/\sqrtpi\Z$ Ancilla Gauge Invariance; cf.~Vuillot \emph{et al.}~\cite{vuillot2019toric}, Sec.~V.B]
+\label{lem:zak_gauge}
+In a single round of CSS--GKP stabilizer extraction, shifting any $X$-ancilla quadrature by $q_{X,a} \mapsto q_{X,a} + m_a\sqrtpi$ ($m_a\in\Z$) leaves all folded data residuals $r(q_d')$ invariant and shifts the physical bit-flip vector $e(q_d')\in\F_2^n$ by $(|m_a|\bmod 2)H_{X,a}$, an exact $X$-stabilizer leaving all $Z$-syndromes and $Z$-logical observables invariant. Under multi-round memory with per-round data reset (ideal inner EC), the same gauge invariance holds independently in every round $t\in\{1,\dots,T\}$, shifting the round-$t$ spacetime data-flip slice by a spatial $X$-stabilizer while leaving all spacetime $Z$-detectors and final $Z$-logical observables invariant.
+\end{lemma}
+
+\begin{proof}
+Because $(S_X)_{a,j}\in\{-1,0,+1\}$, shifting $q_{X,a}$ by $m_a\sqrtpi$ shifts $q_{d,j}'$ by $m_a (S_X)_{a,j}\sqrtpi$. This leaves $r(q_{d,j}')\equiv q_{d,j}'\pmod{\sqrtpi}$ unchanged and flips $e(q_{d,j}')$ by $|m_a|(H_X)_{a,j}\pmod{2}$. Since $H_X H_Z^T=0\pmod{2}$ and $H_X L_Z^T=0\pmod{2}$, every round-$t$ spatial syndrome $y_Z[t]$, temporal difference detector $D_Z[t]=y_Z[t]\oplus y_Z[t-1]$, and final logical parity $e_{\mathrm{tot}} L_Z^T\pmod{2}$ is invariant. When continuous residual noise carries across rounds without full reset (as in Steane GKP-EC), spatial gauge invariance applies per round while temporal carryover is tracked by the Kalman-Zak stage below.
+\end{proof}
+
+\paragraph{Algorithmic implementation.}
+KoszulZak implements two compiled C++17 front-end kernels. The spatial kernel (\texttt{FastFFT16}) runs unrolled $Q=16$ radix-2 FFT Zak-Fourier BP on the dual ancilla graph, matching pure NumPy to $1.25\times 10^{-13}$. We run $10$ sweeps on BB and tricycle codes and $6$ sweeps on surface codes, with log-space damping $\mathrm{damp}=0.45$ for KoszulZak and both $(0.45,10)$ and $(0.80,20)$ for unsigned comparators. The temporal kernel (\texttt{PeriodicGaussLUT}) runs an exact $O(T K^2)$ ($K=25$) forward-backward periodic-Gaussian smoother, matching direct-exponential smoothing to $2.22\times 10^{-5}$. Subtracting inferred dual-ancilla shifts yields cleaned residuals, integer flip updates, and calibrated per-mode probabilities passed directly into an unmodified outer decoder: BP-OSD~\cite{roffe2020decoding}, IBM gross-code 601-leg Relay-BP-5 settings~\cite{muller2025relay}, or PyMatching~\cite{higgott2025sparse}. On unsigned circuits where $S_X S_Z^T\neq 0$, \texttt{PureZak} subtracts $(H_X H_Z^T)\hat{p}_Z$ from $y_X$ modulo $\sqrtpi$, whereas \texttt{Unsigned\_Relabel\_Zak} applies Eq.~\eqref{eq:relabel} directly.
+
+\section{Empirical Decomposition of Squeezing and Loss Gains}
+\label{sec:results}
+
+Every primary confirmation and matched-hybrid benchmark in Tables~\ref{tab:fixed_ler_primary}--\ref{tab:latency} and Figs.~\ref{fig:hero}--\ref{fig:controls_latency} was executed under a pre-specified frozen analysis plan archived prior to running any sweep (Appendix~\ref{app:prereg}). All arms sharing a code and operating point receive identical \texttt{SeedSequence}-generated noise draws, and all converged shots satisfy $100\%$ of spatial parity checks. Confidence intervals use $2{,}000$-resample paired bootstrapping, and one unified crossing estimator (strict sign change with $\max(\mathrm{LER})\ge 1.5\%$) is used across all datasets.
+
+\TableFixedLerPrimary
+
+\subsection{Relabeling Captures Half the Gap; Zak-Fourier BP Adds 1.5 to 2.1 dB}
+
+Finite-size crossings in Yao \emph{et al.}'s $T=6$ qLDPC benchmark occur at high logical error rates ($55$--$95\%$, near the $1-2^{-k}$ saturation ceiling). We therefore lead with the squeezing needed to reach fixed $\mathrm{LER}=10\%$ and $1\%$ on the largest code of each family: BB144 ($[[144,12,12]]$, at $T=6$ and $T=d=12$) and Tri108 ($[[108,6,(12,6)]]$, $T=d=6$, from Menon \emph{et al.}~\cite{menon2026magic}, Table~2). Every grid point uses $N=2{,}000$ paired shots (Table~\ref{tab:fixed_ler_primary}, Fig.~\ref{fig:yuan_bb_tricycle}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig2_yuan_bb_tricycle.pdf}
+  \caption{\textbf{Full paired circuit-level LER curves ($N=2{,}000$ shots/point; one single run per curve).} \textbf{(a)}~BB144 ($T=6$). \textbf{(b)}~BB144 ($T=d=12$). \textbf{(c)}~Tri108 ($T=d=6$), showing both unstable lightly damped unsigned PureZak ($\mathrm{damp}=0.45$, $10$ iters) and stabilized heavily damped PureZak ($\mathrm{damp}=0.80$, $20$ iters). Horizontal lines mark the primary $10\%$ and $1\%$ LER targets. \textbf{(d)}~Matched-control ablation comparing \texttt{Unsigned\_Relabel\_Analog}, best \texttt{PureZak}, best \texttt{Unsigned\_Relabel\_Zak}, and \texttt{KoszulZak} at matched noise levels.}
+  \label{fig:yuan_bb_tricycle}
+\end{figure*}
+
+\paragraph{Baseline decoder fidelity.}
+Yao \emph{et al.}~\cite{yao2026circuit} decode with product-sum BP ($I_{\max}=150$, damping $0.5$, LLR clip $10$) and OSD order $12$, whereas our compact baseline (\texttt{RepoCfg}) uses min-sum ($0.625$, $100$ iters, OSD-CS-$7$). Table~\ref{tab:fixed_ler_primary} compares four outer decoders side by side: \texttt{RepoCfg}, tuned min-sum ($0.90$, OSD-CS-$7$), \texttt{ExactYao} (product-sum $150$, LLR clip $10$, OSD-CS-$12$; note \texttt{ldpc 2.4.1} product-sum is undamped), and IBM gross-code Relay-BP-5 settings~\cite{muller2025relay} ($R=601$ legs, $T_0=80$, $T_r=60$, $\gamma_0=0.125$, $[-0.24,0.66]$, $S=5$, zero OSD fallback, counting non-converged shots as failures). Upgrading \texttt{RepoCfg} to \texttt{ExactYao} or tuned min-sum shifts fixed-$10\%$ squeezing by only $0.06$--$0.15\,\mathrm{dB}$, while Relay-BP-5 shifts it by $0.16$--$0.20\,\mathrm{dB}$.
+
+\paragraph{Bookkeeping vs.~periodic inference.}
+Table~\ref{tab:fixed_ler_primary} splits the total squeezing reduction into two clean halves. First, deterministic relabeling on the unmodified unsigned circuit (\texttt{Unsigned\_Relabel\_Analog}) accounts for the entire sequential analog-BP gain of the sign lift. Fixed-$10\%$ squeezing drops from $10.96$ to $8.81\,\mathrm{dB}$ on BB144 ($T=6$), from $11.84$ to $9.10\,\mathrm{dB}$ on BB144 ($T=12$), and from $14.36$ to $12.52\,\mathrm{dB}$ on Tri108 ($T=6$). Paired with analog BP-OSD alone, the Koszul sign lift adds no gain over relabeling ($+0.06$, $-0.02$, and $+0.07\,\mathrm{dB}$ at $10\%$ LER); relabeling even wins on BB144 at $\sigma=0.28$ ($p=8.1\times 10^{-14}$) and on Tri108 at $\sigma=0.19$ ($p=4.8\times 10^{-8}$).
+
+Second, periodic Zak-Fourier BP delivers $-1.45$ to $-2.09\,\mathrm{dB}$ strictly beyond relabeling. Fixed-$10\%$ squeezing falls to $\mathbf{7.36\,\mathrm{dB}}$ on BB144 $T=6$ ($-1.45\,\mathrm{dB}$; $-1.99\,\mathrm{dB}$ at $1\%$ LER), $\mathbf{7.60\,\mathrm{dB}}$ on BB144 $T=12$ ($-1.50\,\mathrm{dB}$), and $\mathbf{10.62\,\mathrm{dB}}$ on Tri108 $T=6$ ($-1.90\,\mathrm{dB}$; $-2.09\,\mathrm{dB}$ at $1\%$ LER), with full $95\%$ CIs in Table~\ref{tab:fixed_ler_primary}. Relative to \texttt{ExactYao}, total fixed-$10\%$ reductions are $-3.60$ to $-4.24\,\mathrm{dB}$. Pairing with IBM gross-code 601-leg Relay-BP-5 settings preserves these margins across all three targets: $-1.54$ to $-1.86\,\mathrm{dB}$ at $10\%$ LER and $-1.67$ to $-2.08\,\mathrm{dB}$ at $1\%$ LER vs.~relabelled Relay-BP-5 ($-3.53$ to $-4.18\,\mathrm{dB}$ vs.~Yao Relay-BP-5).
+
+\TableAblationTwoByTwo
+
+\subsection{Where the Sign Lift Fails vs.~Helps: Noisy Readout, Interleaving, and 3D Tricycles}
+
+Once periodic Zak-BP is active, comparing \texttt{KoszulZak} directly against the matched unsigned hybrid \texttt{Unsigned\_Relabel\_Zak} (Table~\ref{tab:ablation_2x2}, $N=2{,}000$ paired shots/point) shows that the hardware sign lift matters in a much narrower regime than unsigned-vs.-signed benchmarks suggest.
+
+\paragraph{Sequential and naive-interleaved BB codes ($\mathrm{ec}=0$).}
+On sequential BB codes, signed and unsigned periodic decoders are interchangeable within $\pm 0.05\,\mathrm{dB}$. On BB144 $T=6$ fixed-$10\%$, \texttt{KoszulZak}$-$\texttt{PureZak} is $+0.024\,\mathrm{dB}$ in the primary sweep and \texttt{KoszulZak}$-$\texttt{BestUnsignedZak} is $-0.040\,\mathrm{dB}$ in the matched-hybrid sweep, with Fisher $p\in[0.13,1.00]$ across all six BB72/144 ablation points. Under naive alternating greedy-colored $Z$/$X$ layers (Table~\ref{tab:secondary_crossings}, Panel~B bottom), \texttt{Unsigned\_Relabel\_Analog} loses cross-talk cancellation ($\kappa_{X,\mathrm{rel}}=3.15$ on BB144), separating \texttt{Koszul\_Analog} by $-0.38\,\mathrm{dB}$ ($10.25$ vs.~$10.63\,\mathrm{dB}$). Once Zak-BP is enabled, however, \texttt{Unsigned\_Relabel\_Zak} ($7.49\,\mathrm{dB}$ on BB144, $7.85\,\mathrm{dB}$ on BB72) and \texttt{PureZak} ($7.50/7.85\,\mathrm{dB}$) tie \texttt{KoszulZak} ($7.52/7.87\,\mathrm{dB}$; diff $+0.03\,\mathrm{dB}$ on BB144). The $-3.08\,\mathrm{dB}$ gain over relabelled analog comes from Zak-BP rather than the sign lift.
+
+\TableSecondaryCrossings
+
+\paragraph{Noisy per-round inner readout ($\mathrm{ec}\in\{0,0.25,0.5,1.0\}$).}
+Yao \emph{et al.}'s circuit model resets data residuals noiselessly each round ($\mathrm{ec}=0$). Adding Gaussian per-round readout noise $\mathrm{ec}\cdot\sigma$ left on data after correction (Table~\ref{tab:secondary_crossings} Panel~B, Fig.~\ref{fig:hero}(c), $N=1{,}000$ paired shots on BB72/144 $T=6$) steadily compresses the advantage. As $\mathrm{ec}$ rises from $0\to 0.25\to 0.50\to 1.00$, BB144 fixed-$10\%$ squeezing for KoszulZak moves from $7.37$ to $10.93\,\mathrm{dB}$. Its margin over \texttt{Unsigned\_Relabel\_Analog} shrinks from $-1.57$ to $\mathbf{-0.73\,\mathrm{dB}}$, and the BB72/144 crossing gain vanishes ($10.14$ vs.~$10.16\,\mathrm{dB}$). In the matched-hybrid sweep at $\mathrm{ec}=1.0$ (Table~\ref{tab:ablation_2x2}, $N=2{,}000$), \texttt{Unsigned\_Relabel\_Zak} beats KoszulZak on both codes: by $+0.05\,\mathrm{dB}$ ($10\%$ LER) and $+0.29\,\mathrm{dB}$ ($1\%$ LER) on BB144, and by $+0.31\,\mathrm{dB}$ ($10\%$) and $+0.42\,\mathrm{dB}$ ($1\%$) on BB72. Eq.~\eqref{eq:relabel} cancels $-H_X\xi_p$ gate noise inside $y_X$, whereas KoszulZak without relabeling does not.
+
+\paragraph{3D tricycle codes ($\mathrm{ec}=0$).}
+Replacing \texttt{PureZak}'s leak-subtraction cleaner with \texttt{Unsigned\_Relabel\_Zak} closes more than half of the gap previously attributed to the sign lift, leaving a modest, statistically significant edge for the signed circuit. On Tri108 ($T=d=6$), \texttt{Unsigned\_Relabel\_Zak} ($0.45,10$ iters) reaches $10.78\,\mathrm{dB}$ ($10\%$) and $11.44\,\mathrm{dB}$ ($1\%$), leaving a KoszulZak margin of $\mathbf{-0.14\,\mathrm{dB}}$ at both $10\%$ and $1\%$ LER ($34.45\%$ vs.~$41.70\%$ at $\sigma=0.22$, $p=2.7\times 10^{-6}$; $0.45\%$ vs.~$1.05\%$ at $\sigma=0.19$, $p=0.042$). On Tri48 ($T=4,6$), lightly damped $(0.45,10)$ unsigned Zak oscillates at low noise and requires heavy damping $(0.80,20)$. Against stabilized \texttt{Unsigned\_Relabel\_Zak} $(0.80,20)$, $3$ of $4$ Tri48 cells favor KoszulZak $(0.45,10)$ significantly ($-0.09$ to $-0.69\,\mathrm{dB}$; full CIs in Table~\ref{tab:ablation_2x2}), while $T=6,10\%$ is non-significant at $-0.12\,\mathrm{dB}$ $[-0.22,+0.00]$. KoszulZak achieves this using half as many BP iterations ($10$ vs.~$20$), though the $1\%$ LER Tri48 figures rest on $5$--$26$ failures per $2{,}000$ shots.
+
+\paragraph{Secondary finite-size crossings and Gaussian linear MMSE.}
+Table~\ref{tab:secondary_crossings} (Panel~A) reports secondary finite-size crossings at $T=6$ and $T=d$ under our unified estimator. Moving from $T=6$ to $T=d$ shifts KoszulZak's BB72/144 crossing from $6.39\,\mathrm{dB}$ ($74\%$ LER) to $7.18\,\mathrm{dB}$ ($31\%$ LER), and shifts Tri48/108 from $9.38\,\mathrm{dB}$ ($86\%$ LER) to $9.72\,\mathrm{dB}$ ($64\%$ LER). In the matched-hybrid run, \texttt{Unsigned\_Relabel\_Zak} $(0.45,10)$ crosses at $9.15\,\mathrm{dB}$ ($T=6$) and $9.81\,\mathrm{dB}$ ($T=d$), tying KoszulZak ($9.22/9.88\,\mathrm{dB}$). In our preliminary archived study (Appendix~\ref{app:prereg}), matched-circuit Koszul plus Gaussian linear MMSE crossed at $9.07/8.08\,\mathrm{dB}$ (BB) and $13.05\,\mathrm{dB}$ (Tri48/108, post hoc), performing worse than plain analog BP-OSD because wrapped residuals corrupt ridge regression. Because Gaussian linear MMSE also shows 1-shot sensitivity across NumPy/BLAS builds ($2.2.6$ vs.~$2.5.5$, shifting Tri48/108 from $13.05$ to $13.07\,\mathrm{dB}$), \texttt{pyproject.toml} pins \texttt{numpy==2.2.6}.
+
+\subsection{Passive 3D Surface--GKP Loss: Fixed-\texorpdfstring{$\gamma$}{gamma} Gains Survive Bidirectional Back-Action}
+
+We next evaluate unified spatial+temporal KoszulZak on 3D rotated surface--GKP codes ($d\in\{3,5,7,9\}$, $T=d$, $13\,\mathrm{dB}$ finite-energy $\varepsilon=0.05$) under two round-level phenomenological pure photon-loss models, both omitting per-gate and idle noise. The unidirectional Steane GKP-EC model ($0.2\,\mathrm{pp}$ grid in $[2.0\%,3.8\%]$, $N=5{,}000$ at $d=3,5$ and $N=10{,}000$ at $d=7,9$) pairs every passive arm on identical noise draws (\texttt{IndSoft\_3D\_Passive}) and models active arms with physically exact quantum-limited phase-insensitive amplification ($G=1/\eta$, added variance $\gamma/\eta$). The bidirectional model ($\gamma\in[1.0\%,3.2\%]$, $N=4{,}000$ at $d=3,5$ and $N=5{,}000$ at $d=7,9$) adds conjugate-quadrature Steane back-action, leaving all passive decoders untuned. In this model, the $q$-ancilla's $p$-noise kicks $p_d$ before $p$-readout and the $p$-ancilla's $q$-noise kicks $q_d$ after $q$-readout, each with variance $v_{a,p}$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig3_noisy_steane_surface_bb.pdf}
+  \caption{\textbf{3D rotated surface--GKP pure photon-loss $d=9$ fixed-$\gamma$ ablations ($13\,\mathrm{dB}$, $T=d$).} \textbf{(a)}~Unidirectional Steane GKP-EC ($N=10{,}000$), comparing all matched-mode passive arms plus physically exact quantum-limited active amplification ($\mathrm{var}=\gamma/\eta$). Zero-count points ($0/10{,}000$ at $\gamma=1.5\%$ for Spatial-Only and Unified) are plotted as open downward triangles at the one-sided $95\%$ upper limit $3/N$. \textbf{(b)}~Bidirectional conjugate-quadrature Steane back-action ($N=5{,}000$, untuned passive decoders): unified $d=9$ LER at $\gamma=2.0\%$ rises from $0.01\%$ to $3.62\%$ (shifting the $0.6$--$0.8\%$ LER point from $\gamma=3.0\%$ to $1.4\%$), while fixed-$\gamma$ reductions over matched passive \texttt{IndSoft} ($3.5\times$--$4.4\times$) persist.}
+  \label{fig:noisy_steane}
+\end{figure*}
+
+\TableSurfaceThreeD
+
+\paragraph{Primary fixed-$\gamma$ $d=9$ LER reductions.}
+Our preregistered crossing criterion required $d_3/d_9$ CI $>0$ and failed on $d_3/d_9$ because both curves stayed below the $1.5\%$ LER floor through $\gamma=3.2\%$ ($331/2{,}000$ valid bootstrap resamples; $d_5/d_7$ was added post hoc; Appendix~\ref{app:prereg}). We therefore lead strictly with fixed-$\gamma$ $d=9$ LER reductions (Table~\ref{tab:surface_3d}, Fig.~\ref{fig:noisy_steane}). Under unidirectional Steane loss ($N=10{,}000$), unified passive KoszulZak cuts $d=9$ LER by $8.5\times$--$12.0\times$ across $\gamma\in[2.4\%,3.0\%]$ relative to matched passive \texttt{IndSoft}. At $\gamma=3.0\%$, LER drops from $6.02\%$ to $\mathbf{0.60\%}$ ($10.0\times$, $p=8.0\times 10^{-117}$), beating Spatial-Only ($2.44\%$, $4.1\times$) and Temporal-Only ($2.17\%$, $3.6\times$).
+
+Adding bidirectional conjugate-quadrature Steane back-action ($N=5{,}000$, untuned) raises unified $d=9$ LER at $\gamma=2.0\%$ from $0.01\%$ to $3.62\%$ and shifts the $0.6$--$0.8\%$ LER point from $\gamma=3.0\%$ ($0.60\%$) to $\gamma=1.4\%$ ($0.76\%$). Even so, fixed-$\gamma$ $d=9$ LER reductions over matched passive \texttt{IndSoft} persist at $\mathbf{3.5\times\text{--}4.4\times}$ across $\gamma\in[1.4\%,1.8\%]$: at $\gamma=1.6\%$, unified LER is $\mathbf{1.26\%}$ vs.~$4.92\%$ ($3.9\times$, $p=1.9\times 10^{-27}$; full per-point counts in Table~\ref{tab:surface_3d}). Unified decoding still halves LER vs.~Spatial-Only ($2.1\times$, $p\le 1.7\times 10^{-4}$), while Temporal-Only captures a large share of the bidirectional gain ($1.88\%$ at $\gamma=1.6\%$, $p=0.016$ vs.~unified).
+
+\paragraph{Secondary crossings and passive-vs.-active noise factor.}
+The rightmost columns of Table~\ref{tab:surface_3d} list secondary $d_5/d_9$ and $d_7/d_9$ crossings for completeness; we do not claim a crossing separation over Spatial-Only or Temporal-Only, whose CIs overlap under bidirectional back-action. The roughly $2.0\times$ loss gap between passive optics and physically exact quantum-limited active amplification ($\gamma/\eta$ vs.~$\gamma/2$) reflects the known factor of two in added quadrature noise variance for phase-insensitive amplification before loss~\cite{noh2019quantum}, not a decoder effect. In our preliminary archived BB Steane sweep at $13\,\mathrm{dB}$, passive unified KoszulZak gave $0/300$ vs.~$7/300$ Spatial-Only at $\gamma=2.0\%$ on BB144 $T=12$ ($p=0.015$), while BB72 tied at $1.5$--$2.0\%$, missing our initial $1.5\times$ threshold criterion (Appendix~\ref{app:prereg}).
+
+\subsection{Miscalibration, Blind Coupling Detection, and Single-Core Latency}
+
+Figure~\ref{fig:controls_latency} and Table~\ref{tab:latency} report adversarial controls and single-core latency under the exact parameter settings used in the accuracy benchmarks.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_controls_latency.pdf}
+  \caption{\textbf{Adversarial controls and accuracy-matched end-to-end latency.} \textbf{(a)}~Near-threshold $\sigma$-miscalibration on BB72 ($T=6$, $N=1{,}000$ paired) for KoszulZak (solid) and PureZak (dashed). \textbf{(b)}~300-batch firing probability curve of the blind circular-CF gate ($\widehat{\mathcal{C}}_{\mathrm{circ}}\ge 0.02$) at $N=300$ and $N=400$. \textbf{(c)}~Single-core accuracy-matched dual-branch ($q+p$) p50 latency per round separating Zak-BP front-end, Kalman-Zak ($K=25$, optional temporal add-on on BB), and outer decoder (BP-OSD / PyMatching) on Apple M4 and x86\_64.}
+  \label{fig:controls_latency}
+\end{figure*}
+
+\TableLatency
+
+\paragraph{Near-threshold miscalibration and blind circular-CF gating.}
+Deep below threshold ($\sigma=0.25$ on BB72, $T=6$, $N=1{,}000$ paired), KoszulZak stays flat across $0.5\times$--$1.6\times$ assumed $\sigma$ ($0.2$--$0.4\%$). Near threshold ($\sigma=0.29$, calibrated $10.7\%$), $\pm 30\%$ miscalibration degrades LER only slightly ($12.6\%$ at $0.7\times$, $11.5\%$ at $1.3\times$), whereas $1.6\times$ over-estimation spikes LER to $37.6\%$ ($47.1\%$ for PureZak). At $\sigma=0.31$ (calibrated $33.1\%$), $1.3\times$ gives $42.2\%$ and $1.6\times$ reaches $92.7\%$ ($99.0\%$ PureZak).
+
+Over $300$ independent batches per coupling level from a shared fixed-variance generator, the centered circular characteristic-function excess $\widehat{\mathcal{C}}_{\mathrm{circ}}$ separates null from coupled noise cleanly. Firing rates are $0.0\%$ at $0\%$ coupling ($z\approx 0$), $46.0\%$ ($N=300$) and $65.3\%$ ($N=400$) at $20\%$ coupling ($z=+15.5$ to $+18.5$), and $100.0\%$ for $\ge 30\%$ coupling ($z=+23.7$ to $+115.7$). Executing the gated decode path (\texttt{decode\_with\_cf\_gate}) matches \texttt{IndSoft} ($0.00\%$ LER) at $0\%$ and $10\%$ coupling via bypass and at $100\%$ coupling (reconciling earlier $49.25\%$ vs.~$55.0\%$ uncalibrated $0\%$-coupling seed variance to $49.50\%$ at $N=2{,}000$). At $20\%$, $30\%$, and $50\%$ coupling, however, the binary gate degrades LER ($27.3\%$, $16.1\%$, and $2.1\%$ vs.~$0.0\%$ \texttt{IndSoft}) because firing injects a fixed $100\%$-coupling prior ($\sigma_{\mathrm{sh}}=0.25$). Intermediate coupling therefore requires continuous amplitude calibration of $\hat{\sigma}_{\mathrm{sh}}$ from $\widehat{\mathcal{C}}_{\mathrm{circ}}$.
+
+\paragraph{Accuracy-matched dual-branch latency.}
+Table~\ref{tab:latency} reports single-core timing under the exact accuracy configurations. On one Apple M4 core, dual-branch ($q+p$) BB144 spatial Zak-BP front-end latency is $\mathbf{1.597\,\mathrm{ms/round}}$ ($10$ sweeps; $0.801\,\mathrm{ms}$ single-branch), plus $0.047\,\mathrm{ms/round}$ outer BP-OSD ($0.148\,\mathrm{ms/round}$ outer gross-code Relay-BP-5) at $\sigma=0.28$. Adding the optional $K=25$ temporal Kalman-Zak add-on (unused in BB144 Yao accuracy arms) adds $0.345\,\mathrm{ms/round}$, totaling $1.943\,\mathrm{ms/round}$ front-end ($1.989\,\mathrm{ms/round}$ with BP-OSD). On Tri108 ($10$ sweeps), dual-branch Zak-BP takes $1.603\,\mathrm{ms/round}$. On Surface $d=9$ ($6$-sweep Zak + $K=25$ Kalman + PyMatching), total M4 end-to-end latency is $\mathbf{0.619\,\mathrm{ms/round}}$ ($0.376\,\mathrm{ms/round}$ at $d=7$). On one x86\_64 vCPU, dual-branch BB144 $10$-sweep Zak takes $4.653\,\mathrm{ms/round}$ ($6.213\,\mathrm{ms/round}$ with optional Kalman and BP-OSD), showing that the C++17 front-end dominates single-core runtime and motivates multi-core or FPGA parallelization across modes.
+
+\section{Scope and Limitations}
+\label{sec:limitations}
+
+Four boundaries delimit these results. First, the headline $-1.45$ to $-2.09\,\mathrm{dB}$ (beyond relabeling) and $-3.60$ to $-4.24\,\mathrm{dB}$ (beyond ExactYao) gains rely on Yao \emph{et al.}'s idealized noiseless per-round data readout ($\mathrm{ec}=0$). At full noisy inner readout ($\mathrm{ec}=1.0$), BB144 fixed-$10\%$ gain over relabelled analog shrinks to $-0.73\,\mathrm{dB}$ ($-0.79\,\mathrm{dB}$ for \texttt{Unsigned\_Relabel\_Zak}) and the BB72/144 crossing gain disappears.
+
+Second, once \texttt{Unsigned\_Relabel\_Zak} is used, the practical role of the integer-symplectic sign lift (Proposition~\ref{prop:koszul_lift}) is narrow. On sequential and naive-interleaved BB codes, the sign lift ties \texttt{Unsigned\_Relabel\_Zak} within $\pm 0.05\,\mathrm{dB}$. At $\mathrm{ec}=1.0$, it loses by $+0.05$ to $+0.31\,\mathrm{dB}$ at $10\%$ LER and $+0.29$ to $+0.42\,\mathrm{dB}$ at $1\%$ LER because relabeling also cancels $-H_X\xi_p$ gate noise. Its advantage with Zak-BP is therefore confined to 3D tricycle codes ($-0.14\,\mathrm{dB}$ on Tri108; $3$ of $4$ Tri48 cells significant, $-0.09$ to $-0.69\,\mathrm{dB}$, with $10$ vs.~$20$ BP iterations) and naive-interleaved analog-only decoding ($-0.38\,\mathrm{dB}$). Combining relabeling with the Koszul lift at $\mathrm{ec}=1.0$ is a natural next check.
+
+Third, both surface-code photon-loss models in Table~\ref{tab:surface_3d} remain round-level phenomenological models omitting per-gate and idle noise, Kerr/dephasing noise, and layer-by-layer photonic circuit scheduling; moreover, the preregistered $d_3/d_9$ crossing criterion failed below our $1.5\%$ LER floor. Fourth, accuracy-matched single-core BB144 latency is $1.60$--$1.99\,\mathrm{ms/round}$ on Apple M4 ($4.65$--$6.21\,\mathrm{ms/round}$ on x86\_64), and the binary CF-gated path degrades relative to \texttt{IndSoft} at $20$--$50\%$ coupling, requiring continuous $\hat{\sigma}_{\mathrm{sh}}$ estimation.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Separating circuit-level GKP--qLDPC squeezing costs with a one-line deterministic relabeling baseline (\texttt{Unsigned\_Relabel\_Analog}) and its matched Zak-BP hybrid (\texttt{Unsigned\_Relabel\_Zak}) clarifies where every decibel originates. On sequential schedules, relabeling and the integer-symplectic sign lift are equivalent under analog BP-OSD, accounting for $1.84$--$2.74\,\mathrm{dB}$ of the gap relative to Yao \emph{et al.}'s baseline. Compact-torus $\R/\sqrtpi\Z$ Zak-Fourier BP adds $-1.45$ to $-2.09\,\mathrm{dB}$ at fixed $10\%$ and $1\%$ LER across BB144 ($T=6,12$) and Tri108 ($T=6$), with matching $-1.54$ to $-2.08\,\mathrm{dB}$ gains under IBM gross-code 601-leg Relay-BP-5 settings. Against \texttt{Unsigned\_Relabel\_Zak}, the sign lift adds nothing on sequential or naive-interleaved BB codes ($\pm 0.05\,\mathrm{dB}$) and loses at noisy inner readout $\mathrm{ec}=1.0$ ($+0.05$ to $+0.31\,\mathrm{dB}$ at $10\%$ LER; $+0.29$ to $+0.42\,\mathrm{dB}$ at $1\%$ LER). It retains a modest, statistically significant margin on 3D tricycle codes: $-0.14\,\mathrm{dB}$ on Tri108 ($p=2.7\times 10^{-6}$ at $\sigma=0.22$) and $3$ of $4$ Tri48 cells significant ($-0.09$ to $-0.69\,\mathrm{dB}$, $1\%$ LER resting on $5$--$26$ failures per $2{,}000$ shots) using $10$ vs.~$20$ BP iterations. On passive 3D surface--GKP codes under $13\,\mathrm{dB}$ Steane photon loss, unified spacetime Kalman-Zak decoding cuts $d=9$ fixed-$\gamma$ LER $8.5\times$--$12.0\times$ vs.~matched passive independent soft under unidirectional back-action ($0.60\%$ vs.~$6.02\%$ at $\gamma=3.0\%$, $p=8.0\times 10^{-117}$). Adding bidirectional conjugate-quadrature back-action raises $\gamma=2.0\%$ unified LER from $0.01\%$ to $3.62\%$ while preserving $3.5\times$--$4.4\times$ reductions ($1.26\%$ vs.~$4.92\%$ at $\gamma=1.6\%$, $p=1.9\times 10^{-27}$).
+
+\paragraph{AI Disclosure.}
+AI coding, auditing, and writing assistants were used during software implementation, benchmark scripting, verification auditing, and manuscript preparation under direct author supervision. All proofs, code, and reported experimental results were independently reviewed, executed, and verified by the author.
+
+\paragraph{Code and Data Availability.}
+All MIT-licensed source code, C++17 kernels, unit tests ($15/15$ passing), immutable JSON results, frozen analysis plans, SHA-256 provenance manifest (\texttt{results/provenance\_sha256.json}), and table/figure generation scripts are publicly released at \url{https://github.com/krisselberg/KoszulZak}.
+
+\clearpage
+\appendix
+
+\section{Internal Analysis Plan Audit, Pilot Disclosures, and v2/v2.1 Provenance}
+\label{app:prereg}
+
+\TableInternalPlanGates
+
+\paragraph{Disclosure of Wave-1 pilots and Wave-2 internal analysis plan.}
+Prior to freezing \texttt{results/prereg\_wave2\_spacetime.json} (2026-12-07 13:26 PST), two internal Wave-1 pilot experiments were executed: \texttt{wave1\_1b\_yuan\_bb\_gkp} (internal plan 13:00:50 PST, results 13:17:28 PST, which already showed PureZak near $6.43$--$6.61\,\mathrm{dB}$ and a null primary Koszul BB72/144 crossing) and \texttt{wave1\_1a\_passive\_qp\_surface} (plan 13:00:50 PST, results 13:23:02 PST). Moreover, \texttt{prereg\_wave2\_spacetime.json} had no independent external timestamp prior to the initial git commit (15:27 PST) and first private GitHub push (16:24 PST; Wave-2 primary outputs completed at 13:42 and 13:57 PST). We therefore classify \texttt{prereg\_wave2\_spacetime.json} strictly as an \emph{internal analysis plan} and audit every gate verbatim in Table~\ref{tab:internal_plan_gates}. All six Wave-2 gates failed at least one literal clause as originally written (\texttt{W2\_G0} on Kalman LUT25 $2.22\times 10^{-5}>10^{-5}$; \texttt{W2\_G1} and \texttt{W2\_G2} on primary null crossings, reduced Relay-BP $-2.93\,\mathrm{dB}$ for PureZak, and lightly damped tricycle oscillation; \texttt{W2\_G3} on BB Steane $\approx 1.27\times < 1.5\times$; \texttt{W2\_G4} on surface $1.28\times < 2.0\times$; \texttt{W2\_G5} on uncalibrated $0\%$ coupling and $1.60$--$1.94\,\mathrm{ms/round}$ dual-branch BB144 latency). The earlier Wave-2 headlines ($6.43/6.52/8.93\,\mathrm{dB}$ and $9.23\,\mathrm{dB}$) came from post-hoc refinement and remediation runs (\texttt{results\_crossing\_refinement.json}, \texttt{results\_referee\_remediation.json}) and are labeled post hoc everywhere.
+
+\paragraph{Externally anchored v2 and v2.1 plans, result files, and runtime disclosures.}
+All primary confirmation (v2) and matched-hybrid (v2.1) results in Tables~\ref{tab:fixed_ler_primary}--\ref{tab:latency} and Figs.~\ref{fig:hero}--\ref{fig:controls_latency} reside in immutable JSON outputs inside \texttt{results/} (\texttt{results\_v2\_}\allowbreak\texttt{qldpc\_main.json}, \texttt{results\_v2\_}\allowbreak\texttt{noisy\_ec\_}\allowbreak\texttt{and\_interleaved.json}, \texttt{results\_v2\_}\allowbreak\texttt{surface\_loss.json}, \texttt{results\_v2\_}\allowbreak\texttt{controls\_latency.json}, \texttt{results\_v2\_}\allowbreak\texttt{m4\_latency.json}, \texttt{results\_v2\_1\_}\allowbreak\texttt{hybrid.json}, and \texttt{results\_v2\_1\_}\allowbreak\texttt{surface\_bidir.json}) executed under externally anchored frozen plans committed alone and pushed to our private development repository before launching any sweep (preserved verbatim in this single-commit public release with SHA-256 digests in \texttt{results/provenance\_sha256.json}):
+\begin{itemize}
+  \item \textbf{v2 plan (\texttt{plan\_v2\_referee\_remediation.json}, commit \texttt{007d012}, full SHA \texttt{007d012d}\allowbreak\texttt{8d42f77f}\allowbreak\texttt{6a53685c}\allowbreak\texttt{cf84d577}\allowbreak\texttt{f7efdf03}, pushed 2026-12-08 01:02:03Z):} (i)~The first monolithic Modal launch of \texttt{sw1} (\texttt{ap-3tSwH0IVX8NREr9XLJ0ZEJ}, 17:10--17:26 PST) was aborted due to gRPC heartbeat timeouts with zero partial results inspected or saved, and rerun cleanly via \texttt{modal\_v2\_sw1\_chunked.py} (written 17:27 PST). (ii)~The frozen \texttt{sw3} surface-code pass mark required \texttt{Passive\_Spacetime\_KalmanZak\_3D} minus \texttt{IndSoft\_3D\_Passive} crossing CI strictly $>0$ across $d_3/d_9$, $d_5/d_9$, and $d_7/d_9$; $d_3/d_9$ failed (\texttt{point=null}, $331/2{,}000$ valid bootstrap resamples because both curves remained below the $1.5\%$ LER floor through $\gamma=3.2\%$), and $d_5/d_7$ was added post hoc. Per our frozen rule, all surface threshold numbers were removed from headlines and the Abstract, and Table~\ref{tab:surface_3d} leads strictly with fixed-$\gamma$ $d=9$ LER reductions.
+  \item \textbf{v2.1 plan (\texttt{plan\_v2\_1\_hybrid.json}, commit \texttt{9a78334}, full SHA \texttt{9a78334f}\allowbreak\texttt{5f86e212}\allowbreak\texttt{661cfaa3}\allowbreak\texttt{c3dda3b3}\allowbreak\texttt{63e59fc5}, pushed 2026-12-08 03:24:29Z; internal \texttt{frozen\_at\_utc} metadata reads 03:25:00Z, 31\,s after commit):} Two initial v2.1 Modal launches (\texttt{ap-Qg8tKYnEFZ4Q4kksQWTtUo} and \texttt{ap-VKHnP6gN2oRNRTsgZbsbSx}, 19:26--19:27 PST) aborted during image build when \texttt{modal\_v2\_sweeps.py} was edited mid-build, with zero shots run. Both \texttt{exp1} (\texttt{results\_v2\_1\_hybrid.json}) and \texttt{exp2} (\texttt{results\_v2\_1\_surface\_bidir.json}) then completed cleanly with \texttt{relay-bp==0.3.0} pinned from v2.1 onward and logged in each v2.1 JSON \texttt{env} block (v2 ran unpinned, when \texttt{0.3.0} was the newest PyPI release from 27 Nov 2026, and v2 JSONs do not log \texttt{relay\_bp}). All archived JSONs remain unmodified and SHA-256 verified in \texttt{results/provenance\_sha256.json}.
+\end{itemize}
+
+\clearpage
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

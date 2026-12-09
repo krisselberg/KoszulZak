@@ -1,0 +1,107 @@
+{
+  "cpu_info": "CPU(s):                                  2\nModel name:                              Intel(R) Xeon(R) CPU @ 2.20GHz\nNUMA node0 CPU(s):                       0,1",
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "zak_bp_reps": 5,
+  "zak_bp_shots_per_rep": 1000,
+  "kalman_reps": 5,
+  "kalman_shots_per_rep": 200,
+  "BB72_ZakAncilla_it6": {
+    "b1_p50_ms": 1.205751999975746,
+    "b1_p99_ms": 2.217411320073097,
+    "batch1000_avg_ms": 1.225331188000041
+  },
+  "BB72_ZakAncilla_it10": {
+    "b1_p50_ms": 1.9510004999574448,
+    "b1_p99_ms": 4.3799109900317035,
+    "batch1000_avg_ms": 1.9551804279999487
+  },
+  "BB144_ZakAncilla_it6": {
+    "b1_p50_ms": 2.34316050000416,
+    "b1_p99_ms": 4.344091140017099,
+    "batch1000_avg_ms": 2.3760265950000985
+  },
+  "BB144_ZakAncilla_it10": {
+    "b1_p50_ms": 3.9765904999740087,
+    "b1_p99_ms": 8.855370909944895,
+    "batch1000_avg_ms": 4.741879664999942
+  },
+  "Tri108_ZakAncilla_it6": {
+    "b1_p50_ms": 1.5472700000032091,
+    "b1_p99_ms": 3.2003446998976415,
+    "batch1000_avg_ms": 1.532589340999948
+  },
+  "Tri108_ZakAncilla_it10": {
+    "b1_p50_ms": 2.5103460000082123,
+    "b1_p99_ms": 4.695051370069905,
+    "batch1000_avg_ms": 2.5894467910000003
+  },
+  "Surface_d7_ZakAncilla_it6": {
+    "b1_p50_ms": 0.4678620000504452,
+    "b1_p99_ms": 0.9120894299246629,
+    "batch1000_avg_ms": 0.4255622289999792
+  },
+  "Surface_d7_ZakAncilla_it10": {
+    "b1_p50_ms": 0.713001000008262,
+    "b1_p99_ms": 1.3249424600326165,
+    "batch1000_avg_ms": 0.6935900959999799
+  },
+  "Surface_d9_ZakAncilla_it6": {
+    "b1_p50_ms": 0.7766064999827904,
+    "b1_p99_ms": 1.4626730899965423,
+    "batch1000_avg_ms": 0.7504214560000264
+  },
+  "Surface_d9_ZakAncilla_it10": {
+    "b1_p50_ms": 1.2200874999734879,
+    "b1_p99_ms": 2.265416959992308,
+    "batch1000_avg_ms": 1.2235176140000021
+  },
+  "KalmanLUT21_Surface_d5_T5": {
+    "total_b1_p50_ms": 1.582532499980971,
+    "per_round_p50_ms": 0.3165064999961942,
+    "total_b1_p99_ms": 1.819246300049142,
+    "per_round_p99_ms": 0.36384926000982837
+  },
+  "KalmanLUT21_Surface_d7_T7": {
+    "total_b1_p50_ms": 4.043835999993917,
+    "per_round_p50_ms": 0.5776908571419881,
+    "total_b1_p99_ms": 5.199996209987602,
+    "per_round_p99_ms": 0.7428566014268003
+  },
+  "KalmanLUT21_Surface_d9_T9": {
+    "total_b1_p50_ms": 8.531842500019593,
+    "per_round_p50_ms": 0.947982500002177,
+    "total_b1_p99_ms": 10.441005929976654,
+    "per_round_p99_ms": 1.160111769997406
+  },
+  "KalmanLUT21_BB144_T12": {
+    "total_b1_p50_ms": 20.449002499958624,
+    "per_round_p50_ms": 1.7040835416632187,
+    "total_b1_p99_ms": 25.935028259942776,
+    "per_round_p99_ms": 2.161252354995231
+  },
+  "KalmanLUT25_Surface_d5_T5": {
+    "total_b1_p50_ms": 2.7714285000115524,
+    "per_round_p50_ms": 0.5542857000023105,
+    "total_b1_p99_ms": 3.8593899599527495,
+    "per_round_p99_ms": 0.7718779919905498
+  },
+  "KalmanLUT25_Surface_d7_T7": {
+    "total_b1_p50_ms": 5.57812599998897,
+    "per_round_p50_ms": 0.7968751428555672,
+    "total_b1_p99_ms": 7.154867539982202,
+    "per_round_p99_ms": 1.0221239342831718
+  },
+  "KalmanLUT25_Surface_d9_T9": {
+    "total_b1_p50_ms": 11.91314999999804,
+    "per_round_p50_ms": 1.3236833333331157,
+    "total_b1_p99_ms": 18.120304069996084,
+    "per_round_p99_ms": 2.013367118888454
+  },
+  "KalmanLUT25_BB144_T12": {
+    "total_b1_p50_ms": 28.951549499993234,
+    "per_round_p50_ms": 2.412629124999436,
+    "total_b1_p99_ms": 38.857761350005816,
+    "per_round_p99_ms": 3.238146779167151
+  }
+}

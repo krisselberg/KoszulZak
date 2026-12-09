@@ -1,0 +1,95 @@
+{
+  "machine": "arm",
+  "system": "macOS-26.3-arm64-arm-64bit",
+  "numpy": "2.5.5",
+  "BB72_ZakFrontEnd_it10": {
+    "single_branch_p50_ms": 0.40499999886378646,
+    "single_branch_p99_ms": 0.43442364665679634,
+    "dual_branch_p50_ms": 0.8075835066847503,
+    "dual_branch_p99_ms": 0.8413110102992505
+  },
+  "BB72_ZakFrontEnd_it6": {
+    "single_branch_p50_ms": 0.24974998086690903,
+    "single_branch_p99_ms": 0.2799190834048204,
+    "dual_branch_p50_ms": 0.49770850455388427,
+    "dual_branch_p99_ms": 0.5308425801922567
+  },
+  "BB144_ZakFrontEnd_it10": {
+    "single_branch_p50_ms": 0.8008544973563403,
+    "single_branch_p99_ms": 0.8330834223306738,
+    "dual_branch_p50_ms": 1.5974580019246787,
+    "dual_branch_p99_ms": 1.6350461501860991
+  },
+  "BB144_ZakFrontEnd_it6": {
+    "single_branch_p50_ms": 0.490459002321586,
+    "single_branch_p99_ms": 0.523416425276082,
+    "dual_branch_p50_ms": 0.9784165013115853,
+    "dual_branch_p99_ms": 1.016212589747738
+  },
+  "Tri108_ZakFrontEnd_it10": {
+    "single_branch_p50_ms": 0.5310834967531264,
+    "single_branch_p99_ms": 0.5640050160582177,
+    "dual_branch_p50_ms": 1.603270517080091,
+    "dual_branch_p99_ms": 1.6420860911603086
+  },
+  "Tri108_ZakFrontEnd_it6": {
+    "single_branch_p50_ms": 0.32712501706555486,
+    "single_branch_p99_ms": 0.3612922431784682,
+    "dual_branch_p50_ms": 0.9817710088100284,
+    "dual_branch_p99_ms": 1.0186358157079667
+  },
+  "Surface_d7_ZakFrontEnd_it6": {
+    "single_branch_p50_ms": 0.09908300125971437,
+    "single_branch_p99_ms": 0.13408383587375283,
+    "dual_branch_p50_ms": 0.19787499331869185,
+    "dual_branch_p99_ms": 0.2339621796272695
+  },
+  "Surface_d7_ZakFrontEnd_it10": {
+    "single_branch_p50_ms": 0.15154099673964083,
+    "single_branch_p99_ms": 0.1865867481683381,
+    "dual_branch_p50_ms": 0.30266599787864834,
+    "dual_branch_p99_ms": 0.3394205911899917
+  },
+  "Surface_d7_KalmanK25_dual_per_round_ms": {
+    "p50_ms": 0.12835128498928888,
+    "p99_ms": 0.1332738914892876
+  },
+  "Surface_d9_ZakFrontEnd_it6": {
+    "single_branch_p50_ms": 0.16608400619588792,
+    "single_branch_p99_ms": 0.1995859298040159,
+    "dual_branch_p50_ms": 0.33137499121949077,
+    "dual_branch_p99_ms": 0.36654517403803766
+  },
+  "Surface_d9_ZakFrontEnd_it10": {
+    "single_branch_p50_ms": 0.260791988694109,
+    "single_branch_p99_ms": 0.29733549745287746,
+    "dual_branch_p50_ms": 0.5204585031606257,
+    "dual_branch_p99_ms": 0.5581699075992219
+  },
+  "Surface_d9_KalmanK25_dual_per_round_ms": {
+    "p50_ms": 0.21230555365845147,
+    "p99_ms": 0.21642593793027723
+  },
+  "BB144_KalmanK25_dual_per_round_ms": {
+    "p50_ms": 0.3452187496198652,
+    "p99_ms": 0.35103580409971374
+  },
+  "BB144_Outer_BPOSD_MS0625_OSD7_dual_per_round_ms": {
+    "sigma": 0.28,
+    "p50_ms": 0.046548666432499886,
+    "p99_ms": 0.06471628095217956
+  },
+  "BB144_Outer_CanonicalRelayBP5_dual_per_round_ms": {
+    "sigma": 0.28,
+    "p50_ms": 0.14753475018854562,
+    "p99_ms": 0.17611127987038344
+  },
+  "Surface_d7_Outer_PyMatching_dual_per_round_ms": {
+    "p50_ms": 0.04937499761581421,
+    "p99_ms": 0.06418042616652597
+  },
+  "Surface_d9_Outer_PyMatching_dual_per_round_ms": {
+    "p50_ms": 0.07557644372961174,
+    "p99_ms": 0.09043949080579398
+  }
+}

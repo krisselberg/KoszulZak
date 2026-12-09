@@ -1,0 +1,106 @@
+{
+  "plan_id": "koszulzak_v2_1_hybrid_and_bidir_steane_2026-12-07",
+  "frozen_at_utc": "2026-12-08T03:25:00Z",
+  "base_commit": "16c3a1afb40f3a96688655b01c5cc83c1c2b9a08",
+  "repo_visibility": "PRIVATE",
+  "status": "FROZEN_BEFORE_ANY_V2_1_RUN",
+  "rules": {
+    "no_headline_rescue": true,
+    "archive_immutability": "All results from d3d0e43 and v2 (results_v2_*.json) remain strictly immutable; v2.1 writes ONLY results/results_v2_1_hybrid.json and results/results_v2_1_surface_bidir.json.",
+    "paired_noise": "All arms sharing a code, T, and operating point receive identical SeedSequence-derived physical noise realizations.",
+    "pinned_modal_env": {"python": "3.12", "numpy": "2.2.6", "scipy": "1.15.2", "ldpc": "2.4.1", "pymatching": "2.2.2", "relay-bp": "0.3.0"},
+    "zenodo_policy": "NEVER use Zenodo."
+  },
+  "unified_estimators": {
+    "primary_fixed_ler": {
+      "target_lers": [0.10, 0.01],
+      "interpolation": "v2_metrics.fixed_ler_x",
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 2026120999,
+      "ci_level": 0.95,
+      "difference_cis": true
+    },
+    "secondary_finite_size_crossing": {
+      "estimator": "v2_metrics.unified_crossing",
+      "ler_floor": 0.015,
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 2026120999,
+      "ci_level": 0.95,
+      "difference_cis": true
+    },
+    "ablation_fisher": "two_sided_fisher_exact_against_best_unsigned_comparator"
+  },
+  "exp1_relabel_zak_hybrid": {
+    "output_file": "results/results_v2_1_hybrid.json",
+    "base_seed": 2026120901,
+    "n_shots_per_point": 2000,
+    "shards_per_point": 20,
+    "sanity_check": "With analog priors and zero flips, Unsigned_Relabel_Zak must reproduce Unsigned_Relabel_Analog shot-for-shot (0 mismatches across 100% of sanity shots).",
+    "arms": [
+      "Unsigned_Relabel_Analog",
+      "PureZak_Unsigned_d045_it10",
+      "PureZak_Unsigned_d080_it20",
+      "Unsigned_Relabel_Zak_d045_it10",
+      "Unsigned_Relabel_Zak_d080_it20",
+      "KoszulZak"
+    ],
+    "regimes": {
+      "seq_ec0": {
+        "ec": 0.0,
+        "interleaved": false,
+        "targets": [
+          {"code": "Tri48", "T": 6, "sigmas": [0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26]},
+          {"code": "Tri48", "T": 4, "sigmas": [0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26]},
+          {"code": "Tri108", "T": 6, "sigmas": [0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26]},
+          {"code": "BB72", "T": 6, "sigmas": [0.22, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34, 0.35]},
+          {"code": "BB144", "T": 6, "sigmas": [0.22, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34, 0.35]},
+          {"code": "BB144", "T": 12, "sigmas": [0.22, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34]}
+        ]
+      },
+      "seq_ec1": {
+        "ec": 1.0,
+        "interleaved": false,
+        "targets": [
+          {"code": "BB72", "T": 6, "sigmas": [0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22]},
+          {"code": "BB144", "T": 6, "sigmas": [0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22]}
+        ]
+      },
+      "interleaved_ec0": {
+        "ec": 0.0,
+        "interleaved": true,
+        "targets": [
+          {"code": "BB72", "T": 6, "sigmas": [0.18, 0.20, 0.22, 0.25, 0.28, 0.31]},
+          {"code": "BB144", "T": 6, "sigmas": [0.18, 0.20, 0.22, 0.25, 0.28, 0.31]}
+        ]
+      }
+    },
+    "kappa_calibration": {"sigma_cal": 0.02, "n_cal_shots": 400, "seed": 2026120900},
+    "ablation_sigmas": {
+      "BB72": [0.25, 0.28, 0.31],
+      "BB144": [0.25, 0.28, 0.31],
+      "Tri48": [0.16, 0.19, 0.22],
+      "Tri108": [0.16, 0.19, 0.22]
+    },
+    "reporting_rule": "Report paired CI of KoszulZak minus best-of {Unsigned_Relabel_Zak(0.45,10), Unsigned_Relabel_Zak(0.80,20), PureZak(0.45,10), PureZak(0.80,20)} in every regime. If the best unsigned Zak variant matches KoszulZak within 95% CI, state so plainly."
+  },
+  "exp2_surface_bidirectional_steane": {
+    "output_file": "results/results_v2_1_surface_bidir.json",
+    "base_seed": 2026120902,
+    "squeezing_db": 13.0,
+    "eps": 0.05,
+    "distances": [3, 5, 7, 9],
+    "T_equals_d": true,
+    "n_shots_by_d": {"3": 4000, "5": 4000, "7": 5000, "9": 5000},
+    "gamma_grid": [0.010, 0.012, 0.014, 0.016, 0.018, 0.020, 0.022, 0.024, 0.028, 0.032],
+    "steane_model": "bidirectional_conjugate_quadrature_backaction_passive_optics",
+    "decoder_tuning": "untuned_identical_to_v2_passive_decoders",
+    "arms": [
+      "NLP_Hard_3D_Passive_Bidir",
+      "IndSoft_3D_Passive_Bidir",
+      "SpatialOnly_3D_Passive_Bidir",
+      "TemporalOnly_3D_Passive_Bidir",
+      "Passive_Spacetime_KalmanZak_3D_Bidir"
+    ],
+    "primary_metric": "fixed_gamma_d9_LER_reduction_and_secondary_crossings"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "plan_id": "koszulzak_v2_referee_remediation_2026-12-07",
+  "frozen_at_utc": "2026-12-08T01:02:00Z",
+  "base_commit": "d3d0e432ec5a140dcea944ace3f0e53a683aeebe",
+  "repo_visibility": "PRIVATE",
+  "status": "FROZEN_BEFORE_ANY_V2_RERUN",
+  "rules": {
+    "no_headline_rescue": true,
+    "archive_immutability": "Existing results/*.json from commit d3d0e43 are strictly immutable; all v2 outputs write to new results/results_v2_*.json files.",
+    "paired_noise": "All arms sharing a code and (T, sigma) or (d, gamma) receive identical SeedSequence-derived physical noise realizations.",
+    "zenodo_policy": "NEVER use Zenodo."
+  },
+  "unified_estimators": {
+    "primary_fixed_ler": {
+      "target_lers": [0.10, 0.01],
+      "interpolation": "linear_in_sigma_between_highest_ler_le_target_and_adjacent_ler_ge_target",
+      "db_formula": "-10 * log10(2 * sigma^2)",
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 2026120899,
+      "ci_level": 0.95,
+      "difference_cis": true
+    },
+    "secondary_finite_size_crossing": {
+      "rule": "ONE unified crossing estimator across all files and arms: d[i] = y_large[i] - y_small[i], require max(y_small[i], y_large[i], y_small[i+1], y_large[i+1]) >= 0.015 AND strict sign change d[i] < 0 and d[i+1] >= 0; linear interpolation in sigma (or gamma).",
+      "ler_floor": 0.015,
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 2026120899,
+      "ci_level": 0.95,
+      "difference_cis": true
+    },
+    "ablation_2x2_fisher": {
+      "test": "two_sided_fisher_exact",
+      "bb_codes": ["BB72", "BB144"],
+      "bb_sigmas": [0.25, 0.28, 0.31],
+      "tricycle_codes": ["Tri48", "Tri108"],
+      "tricycle_sigmas": [0.16, 0.19, 0.22]
+    }
+  },
+  "sw1_qldpc_main": {
+    "output_file": "results/results_v2_qldpc_main.json",
+    "base_seed": 2026120801,
+    "n_shots_per_point": 2000,
+    "shards_per_point": 20,
+    "bb_specs": {
+      "BB18": {"l": 3, "m": 3, "a": [1, 0, 2], "b": [1, 0, 2], "d": 4, "T_list": [6, 4]},
+      "BB72": {"l": 6, "m": 6, "a": [3, 1, 2], "b": [3, 1, 2], "d": 6, "T_list": [6]},
+      "BB144": {"l": 12, "m": 6, "a": [3, 1, 2], "b": [3, 1, 2], "d": 12, "T_list": [6, 12]}
+    },
+    "tricycle_specs": {
+      "Tri48": {"l": 2, "m": 2, "p": 4, "d": 4, "T_list": [6, 4]},
+      "Tri84": {"l": 2, "m": 2, "p": 7, "d": 5, "T_list": [6, 5]},
+      "Tri108": {"l": 3, "m": 3, "p": 4, "d": 6, "T_list": [6]}
+    },
+    "sigma_grids": {
+      "bb_T6_baseline": [0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22, 0.23, 0.24],
+      "bb_Td_baseline": [0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22],
+      "bb_T6_advanced": [0.22, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34, 0.35],
+      "bb_Td_advanced": [0.22, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34],
+      "tri_baseline": [0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18],
+      "tri_advanced": [0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26]
+    },
+    "arms": {
+      "baseline_grid": [
+        "Yao_Analog_RepoCfg",
+        "Yao_Analog_TunedMS",
+        "Yao_Analog_ExactYao",
+        "Yao_Analog_CanonicalRelayBP5"
+      ],
+      "advanced_grid": [
+        "Unsigned_Relabel_Analog",
+        "Unsigned_Relabel_CanonicalRelayBP5",
+        "Koszul_Analog",
+        "PureZak_Unsigned",
+        "KoszulZak",
+        "KoszulZak_CanonicalRelayBP5"
+      ],
+      "tricycle_extra_ablation_arm": "PureZak_Unsigned_d045_it10"
+    },
+    "decoder_configs": {
+      "RepoCfg": {"bp_method": "minimum_sum", "ms_scaling_factor": 0.625, "max_iter": 100, "osd_method": "osd_cs", "osd_order": 7},
+      "TunedMS": {"bp_method": "minimum_sum", "ms_scaling_factor": 0.90, "max_iter": 100, "osd_method": "osd_cs", "osd_order": 7},
+      "ExactYao": {"bp_method": "product_sum", "max_iter": 150, "llr_clip": 10.0, "osd_method": "osd_cs", "osd_order": 12, "note": "ldpc 2.4.1 product_sum is undamped"},
+      "CanonicalRelayBP5": {"pre_iter": 80, "num_sets": 600, "set_max_iter": 60, "gamma0": 0.125, "gamma_dist_interval": [-0.24, 0.66], "stop_nconv": 5, "osd_fallback": false, "non_converged_policy": "counted_as_logical_failure"}
+    },
+    "kappa_calibration": {"sigma_cal": 0.02, "n_cal_shots": 400, "seed": 2026120800},
+    "pass_marks": {
+      "fixed_ler_10pct_ci_width_db_max": 0.15,
+      "relabel_vs_koszul_equivalence_check": "Report exact paired difference CI between Koszul_Analog and Unsigned_Relabel_Analog; withdraw Theorem 1 practical claim if no regime separates them.",
+      "zak_over_relabel_gain": "Report exact paired difference CI of KoszulZak vs Unsigned_Relabel_Analog and KoszulZak vs PureZak_Unsigned."
+    }
+  },
+  "sw2_noisy_ec_and_interleaved": {
+    "output_file": "results/results_v2_noisy_ec_and_interleaved.json",
+    "base_seed": 2026120802,
+    "n_shots_per_point": 1000,
+    "codes": ["BB72", "BB144"],
+    "T": 6,
+    "noisy_ec_levels": {
+      "0.00": [0.18, 0.20, 0.22, 0.25, 0.28, 0.30, 0.32, 0.34],
+      "0.25": [0.16, 0.18, 0.20, 0.22, 0.24, 0.26, 0.28, 0.30, 0.32],
+      "0.50": [0.14, 0.16, 0.18, 0.20, 0.22, 0.24, 0.26, 0.28, 0.30],
+      "1.00": [0.10, 0.12, 0.14, 0.16, 0.18, 0.20, 0.22]
+    },
+    "noisy_ec_arms": [
+      "Yao_Analog",
+      "Unsigned_Relabel_Analog",
+      "Koszul_Analog",
+      "PureZak_Unsigned",
+      "KoszulZak"
+    ],
+    "interleaved_separation": {
+      "sigmas": [0.18, 0.20, 0.22, 0.25, 0.28, 0.31],
+      "schedule": "alternating_Z_layer_then_X_layer_greedy_coloring",
+      "arms": [
+        "Unsigned_Interleaved_Analog",
+        "Unsigned_Interleaved_Relabel_Analog",
+        "Koszul_Interleaved_Analog",
+        "KoszulZak_Interleaved"
+      ]
+    }
+  },
+  "sw3_surface_loss": {
+    "output_file": "results/results_v2_surface_loss.json",
+    "base_seed": 2026120803,
+    "squeezing_db": 13.0,
+    "eps": 0.05,
+    "distances": [3, 5, 7, 9],
+    "T_equals_d": true,
+    "n_shots_by_d": {"3": 5000, "5": 5000, "7": 10000, "9": 10000},
+    "gamma_grid": [0.015, 0.020, 0.022, 0.024, 0.026, 0.028, 0.030, 0.032, 0.034, 0.036, 0.038],
+    "steane_model_scope": "unidirectional_per_quadrature_steane_omitting_conjugate_ancilla_backaction",
+    "active_amplifier_model": "exact_quantum_limited_phase_insensitive_var_gamma_over_eta",
+    "passive_arms": [
+      "NLP_Hard_3D_Passive",
+      "IndSoft_3D_Passive",
+      "GaussianLinear_3D_Passive",
+      "SpatialOnly_3D_Passive",
+      "TemporalOnly_3D_Passive",
+      "Passive_Spacetime_KalmanZak_3D"
+    ],
+    "active_exact_ql_arms": [
+      "APL_ExactQL_3D_Active",
+      "IndSoft_ExactQL_3D_Active",
+      "ActiveAPL_ExactQL_Spacetime_KalmanZak_3D"
+    ],
+    "threshold_pass_mark": "Keep passive loss-threshold claim ONLY if paired-bootstrap 95% CI of gamma_th(Passive_Spacetime_KalmanZak_3D) - gamma_th(IndSoft_3D_Passive) is strictly > 0 across all three pairs (d3v9, d5v9, d7v9); otherwise drop threshold claim and report fixed-gamma LER reduction only."
+  },
+  "sw4_controls_latency": {
+    "output_file": "results/results_v2_controls_latency.json",
+    "base_seed": 2026120804,
+    "miscalibration": {
+      "code": "BB72",
+      "T": 6,
+      "n_shots": 1000,
+      "true_sigmas": [0.25, 0.29, 0.31],
+      "assumed_factors": [0.5, 0.7, 1.0, 1.3, 1.6],
+      "arms": ["KoszulZak", "PureZak_Unsigned"]
+    },
+    "cf_gate_real_path": {
+      "code": "BB72",
+      "couplings_pct": [0, 10, 20, 30, 50, 100],
+      "batch_sizes": [300, 400],
+      "n_batches": 300,
+      "threshold_excess_cf": 0.02,
+      "zero_coupling_highstat_n_shots": 2000,
+      "same_generator_zscore": true
+    },
+    "latency": {
+      "machines": ["apple_m4_mac_mini", "modal_x86_64_1vcpu"],
+      "accuracy_matched_setting": {"zak_iters": 10, "kalman_K_g": 25, "dual_branch": true},
+      "secondary_settings": [{"zak_iters": 6, "kalman_K_g": 25, "dual_branch": true}, {"zak_iters": 10, "kalman_K_g": 25, "dual_branch": false}],
+      "report_frontend_and_outer_decoder_separately": true,
+      "outer_decoders": ["BPOSD_MS0625_OSD7", "CanonicalRelayBP5", "PyMatching_Surface"]
+    }
+  }
+}
